@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#128afa" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta property="og:title" content="블루 아카이브 | 2026.11 페스(Fes)·아카이브 모집 시뮬레이터" />
+  <meta property="og:description" content="페스·한정·통상·아카이브 모집 + 아로나/프라나 가챠 연출 + 엘리그마 성작(전무4성) & 학생 Lv.90 육성 시뮬레이터" />
+  <title>블루 아카이브 | 2026.11 개편 페스(Fes) 모집 시뮬레이터</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='%23e0f2fe' stroke='%2300b4ff' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23128afa' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- 블루 아카이브 인게임 스타일 상단 네비게이션 바 -->
+  <header class="ba-topbar">
+    <div class="ba-topbar-left">
+      <div class="ba-back-badge" aria-hidden="true">
+        <span class="halo-mini"></span>
+      </div>
+      <div class="ba-screen-title-wrap">
+        <span class="ba-screen-title">페스(Fes) 모집</span>
+        <span class="ba-screen-sub">2026.11 개편 시스템</span>
+      </div>
+    </div>
+
+    <div class="ba-currency-bar" aria-label="인게임 재화 현황">
+      <div class="ba-currency-pill ap-pill">
+        <img class="cur-img" src="https://schaledb.com/images/item/icon/currency_icon_ap.webp" alt="AP" />
+        <span class="cur-val">240/240</span>
+      </div>
+      <div class="ba-currency-pill bonus-ticket-pill">
+        <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_recruitticket_normal_10.webp" alt="10회 모집 티켓" />
+        <span class="cur-val" id="topbarTickets">티켓 0장</span>
+      </div>
+      <div class="ba-currency-pill archive-ticket-pill">
+        <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/b/b3/Item_Icon_RecruitTicket_SelectPickup_10.png" alt="아카이브 모집 티켓" />
+        <span class="cur-val" id="topbarArchiveTickets">아카이브 10회 0 · 1회 0</span>
+        <button type="button" class="ba-plus-btn archive-plus" id="btnOpenArchiveTicketModal" title="아카이브 티켓 획득 창 열기">+</button>
+      </div>
+      <div class="ba-currency-pill growth-pill">
+        <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" alt="육성" />
+        <span class="cur-val" id="topbarCredits">2,000,000 C</span>
+        <button type="button" class="ba-plus-btn growth-pill-btn" id="btnOpenGrowthModal" title="학생 레벨업 및 스킬 육성 창 열기">레벨업</button>
+      </div>
+      <div class="ba-currency-pill eligma-pill">
+        <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="신명의 카케라(엘리그마)" />
+        <span class="cur-val" id="topbarEligma">0</span>
+        <button type="button" class="ba-plus-btn upgrade-pill-btn" id="btnOpenUpgradeModal" title="엘리그마 상점 및 학생 성작 창 열기">성작</button>
+      </div>
+      <div class="ba-currency-pill pyroxene-pill">
+        <img class="cur-img gem" src="https://schaledb.com/images/item/icon/currency_icon_gem.webp" alt="청휘석" />
+        <span class="cur-val" id="hudPyroxeneOwned">24,000</span>
+        <button type="button" class="ba-plus-btn" id="btnOpenChargeModal" title="청휘석 구매 창 열기">+</button>
+      </div>
+      <button type="button" class="ba-share-pill-btn" id="btnOpenShareModal" title="웹페이지 공유 · 모바일 QR · 단일 HTML 다운로드">🔗 공유</button>
+      <div class="ba-logo-mark">BlueArchive</div>
+    </div>
+  </header>
+
+  <!-- 실시간 모집 HUD (스택 N/200 · 마일리지 · 소모 청휘석 · 3성 통계) -->
+  <section class="hud-strip" aria-label="실시간 모집 통계">
+    <div class="hud-strip-inner">
+      <!-- 특별 모집 스택 -->
+      <div class="stat-card stat-stack">
+        <div class="stat-header">
+          <span class="stat-label" id="hudStackLabel">특별 모집 스택</span>
+          <span class="stat-badge" id="stackStageBadge">일반 구간</span>
+        </div>
+        <div class="stat-value-row">
+          <strong class="stat-value" id="hudStack">0 / 200</strong>
+          <span class="stat-sub" id="hudStackHint">100스택까지 100회</span>
+        </div>
+        <div class="stack-bar-wrap" aria-hidden="true">
+          <div class="stack-bar-fill" id="stackBarFill"></div>
+          <span class="stack-marker m100" title="100스택: 3성 확정 (픽업 50%)">100</span>
+          <span class="stack-marker m200" title="200스택: 픽업 100% 확정">200</span>
+        </div>
+        <div class="dual-stack-sub" id="hudDualStackSub">페스 0 · 한정 0 · 통상 0 · 아카이브 0pt</div>
+      </div>
+
+      <!-- 누적 마일리지 -->
+      <div class="stat-card stat-mileage">
+        <div class="stat-header">
+          <span class="stat-label">모집 마일리지</span>
+          <button type="button" class="mini-link-btn" id="openMileageBtn">보상표</button>
+        </div>
+        <div class="stat-value-row">
+          <strong class="stat-value" id="hudMileage">0</strong>
+          <span class="stat-sub" id="hudNextMilestone">다음: 10회</span>
+        </div>
+        <div class="mileage-tickets-line">
+          <span>보너스 10회 티켓: <strong id="hudTickets">0장</strong></span>
+        </div>
+      </div>
+
+      <!-- 소모 청휘석 -->
+      <div class="stat-card stat-pyroxene">
+        <div class="stat-header">
+          <span class="stat-label">소모된 청휘석</span>
+          <span class="stat-sub-pill" id="hudTotalPulls">총 0회</span>
+        </div>
+        <div class="stat-value-row">
+          <img class="inline-gem-icon" src="https://schaledb.com/images/item/icon/currency_icon_gem.webp" alt="청휘석" />
+          <strong class="stat-value pyroxene-color" id="hudPyroxene">0개</strong>
+        </div>
+        <div class="mileage-tickets-line">
+          <span>티켓 절약: <strong id="hudSavedPyroxene">0개</strong></span>
+        </div>
+      </div>
+
+      <!-- 획득 3성 통계 -->
+      <div class="stat-card stat-three-star">
+        <div class="stat-header">
+          <span class="stat-label">획득 3성 통계</span>
+          <span class="stat-sub-pill pink" id="hudThreeStarRate">0.00%</span>
+        </div>
+        <div class="stat-value-row">
+          <strong class="stat-value pink-color" id="hudThreeStarTotal">0</strong>
+          <span class="stat-unit">명</span>
+        </div>
+        <div class="three-star-breakdown" id="hudThreeStarBreakdown">
+          픽업 0 · 페스 0 · 한정 0 · 통상 0
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 알림 토스트 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- 공유 링크로 접속 시 표시되는 공유 결과 배너 -->
+  <div class="shared-banner hidden" id="sharedImportBanner" role="status">
+    <div class="shared-banner-inner">
+      <span id="sharedImportText">공유된 모집 결과 링크를 불러왔습니다.</span>
+      <button type="button" class="mini-link-btn" id="btnDismissSharedBanner">닫기</button>
+    </div>
+  </div>
+
+  <main class="main-layout">
+    <!-- 좌측: 인게임 스타일 모집 화면 (왼쪽 배너 레일 + 중앙 쇼케이스 + 결과창) -->
+    <section class="recruit-stage">
+      <!-- 모집 구분 탭: 페스 · 한정(직접 선택) · 통상(직접 선택) · 아카이브 모집 분리 -->
+      <div class="recruit-mode-tabs" id="recruitModeTabs" role="tablist" aria-label="모집 종류 선택">
+        <button type="button" class="recruit-mode-tab active" data-recruit-mode="fes" id="modeTabFes" role="tab" aria-selected="true">
+          <span class="mode-tab-badge fes">FES</span>
+          <span>페스 픽업</span>
+          <small>★3 6.0% · 복각 페스 포함</small>
+        </button>
+        <button type="button" class="recruit-mode-tab" data-recruit-mode="limited" id="modeTabLimited" role="tab" aria-selected="false">
+          <span class="mode-tab-badge limited">한정</span>
+          <span>한정 픽업</span>
+          <small>★3 3.0% · 한정 직접 선택</small>
+        </button>
+        <button type="button" class="recruit-mode-tab" data-recruit-mode="normal" id="modeTabNormal" role="tab" aria-selected="false">
+          <span class="mode-tab-badge normal">통상</span>
+          <span>통상 픽업</span>
+          <small>★3 3.0% · 통상 직접 선택</small>
+        </button>
+        <button type="button" class="recruit-mode-tab" data-recruit-mode="archive" id="modeTabArchive" role="tab" aria-selected="false">
+          <span class="mode-tab-badge archive">ARCHIVE</span>
+          <span>아카이브 모집</span>
+          <small>★3 3.0% · 38종 · 전용 티켓</small>
+        </button>
+      </div>
+
+      <!-- 인게임 픽업 모집 메인 프레임 (참고 이미지 1 구조) -->
+      <article class="ingame-recruit-shell" id="fesBannerCard">
+        <!-- 왼쪽 세로 배너 목록 레일 -->
+        <aside class="banner-rail" aria-label="모집 배너 목록">
+          <div class="next-pickup-card">
+            <img class="next-arona-mini" src="https://static.wikitide.net/bluearchivewiki/e/e6/Arona.png" alt="아로나" />
+            <div class="next-gems">
+              <img class="inline-gem-icon" src="https://schaledb.com/images/item/icon/currency_icon_gem.webp" alt="청휘석" />
+            </div>
+            <div class="next-label" id="nextRailLabel">FES<br /><strong>PICK UP</strong></div>
+          </div>
+
+          <div class="banner-rail-list" role="tablist" aria-label="픽업 배너 선택">
+            <button type="button" class="rail-banner-btn active" data-banner="iroha_swimsuit" data-mode="fes" role="tab" aria-selected="true">
+              <img src="https://schaledb.com/images/student/collection/10148.webp" alt="이로하(수영복)" />
+              <span class="rail-tag new">신규</span>
+              <span class="rail-name">이로하(수영복)</span>
+            </button>
+            <button type="button" class="rail-banner-btn" data-banner="ibuki_swimsuit" data-mode="fes" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/20060.webp" alt="이부키(수영복)" />
+              <span class="rail-tag new">신규</span>
+              <span class="rail-name">이부키(수영복)</span>
+            </button>
+            <button type="button" class="rail-banner-btn" data-banner="shiroko_terror" data-mode="fes" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10100.webp" alt="시로코*테러" />
+              <span class="rail-tag rerun">복각</span>
+              <span class="rail-name">시로코*테러</span>
+            </button>
+            <button type="button" class="rail-banner-btn" data-banner="hina_dress" data-mode="fes" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10086.webp" alt="히나(드레스)" />
+              <span class="rail-tag rerun">복각</span>
+              <span class="rail-name">히나(드레스)</span>
+            </button>
+
+            <!-- 한정 픽업 배너 프리셋 4종 -->
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="lim_nagisa" data-mode="limited" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/20024.webp" alt="나기사" />
+              <span class="rail-tag limited">한정</span>
+              <span class="rail-name">나기사</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="lim_toki" data-mode="limited" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10062.webp" alt="토키" />
+              <span class="rail-tag limited">한정</span>
+              <span class="rail-name">토키</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="lim_yuuka_track" data-mode="limited" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10053.webp" alt="유우카(체육복)" />
+              <span class="rail-tag limited">한정</span>
+              <span class="rail-name">유우카(체육복)</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="lim_seia" data-mode="limited" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10153.webp" alt="히후미(레이싱)" />
+              <span class="rail-tag limited">한정</span>
+              <span class="rail-name">히후미(레이싱)</span>
+            </button>
+
+            <!-- 통상 픽업 배너 4종 -->
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="kokoro" data-mode="normal" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10149.webp" alt="코코로" />
+              <span class="rail-tag normal">신규</span>
+              <span class="rail-name">코코로</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="kotone" data-mode="normal" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10150.webp" alt="코토네" />
+              <span class="rail-tag normal">신규</span>
+              <span class="rail-name">코토네</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="kisaki" data-mode="normal" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/20039.webp" alt="키사키" />
+              <span class="rail-tag rerun">픽업</span>
+              <span class="rail-name">키사키</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="aru" data-mode="normal" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10000.webp" alt="아루" />
+              <span class="rail-tag rerun">픽업</span>
+              <span class="rail-name">아루</span>
+            </button>
+
+            <!-- 아카이브 모집 추천 대상 4종 -->
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="arch_ako" data-mode="archive" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/20008.webp" alt="아코" />
+              <span class="rail-tag archive">아카이브</span>
+              <span class="rail-name">아코</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="arch_shun" data-mode="archive" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10011.webp" alt="슌" />
+              <span class="rail-tag archive">아카이브</span>
+              <span class="rail-name">슌</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="arch_hibiki" data-mode="archive" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/20000.webp" alt="히비키" />
+              <span class="rail-tag archive">아카이브</span>
+              <span class="rail-name">히비키</span>
+            </button>
+            <button type="button" class="rail-banner-btn mode-hidden" data-banner="arch_hoshino" data-mode="archive" role="tab" aria-selected="false">
+              <img src="https://schaledb.com/images/student/collection/10005.webp" alt="호시노" />
+              <span class="rail-tag archive">아카이브</span>
+              <span class="rail-name">호시노</span>
+            </button>
+          </div>
+
+          <!-- 직접 픽업 선택 버튼 (레일 하단) -->
+          <button type="button" class="rail-custom-pick-btn" id="btnRailCustomPick">
+            <span class="custom-pick-icon">🎯</span>
+            <span class="custom-pick-text" id="railCustomPickLabel">직접 픽업 선택</span>
+          </button>
+        </aside>
+
+        <!-- 중앙 대형 픽업 배너 쇼케이스 -->
+        <div class="banner-showcase-col">
+          <div class="showcase-art-stage">
+            <div class="showcase-bg-pattern" aria-hidden="true"></div>
+            <div class="showcase-badges-top">
+              <span class="ba-pill fes" id="heroRatePill">5th FES ★3 확률 2배 (6.0%)</span>
+              <span class="ba-pill pickup" id="bannerPickupRatePill">픽업 0.7%</span>
+              <span class="ba-pill stack-pill" id="heroStackRulePill">100스택 3성 · 200스택 확정</span>
+            </div>
+
+            <div class="showcase-character-layer">
+              <div class="showcase-info-box">
+                <div class="showcase-stars">★★★</div>
+                <div class="hero-school" id="heroSchool">게헨나 학원 · 만마전</div>
+                <h2 class="hero-name" id="heroName">이로하(수영복)</h2>
+                <p class="hero-quote" id="heroQuote">“피차 고생이 많네요.”</p>
+                <p class="hero-desc" id="heroDesc">
+                  신규 페스 한정 ★3 학생 모집 중! 최초 획득 시 전용 엘레프 100개 보너스 지급!
+                </p>
+                <div class="hero-status-tags">
+                  <span class="first-bonus-tag" id="firstBonusStatus">초회 보너스: 미획득 (최초 획득 시 엘레프 100개)</span>
+                  <span class="illust-credit-tag" id="heroIllustrator">Illustrator: Gum Shrew</span>
+                </div>
+              </div>
+
+              <div class="showcase-portrait-wrap">
+                <img id="heroPortrait" src="https://schaledb.com/images/student/portrait/10148.webp" alt="이로하(수영복) 일러스트" />
+                <span class="portrait-source-badge">SchaleDB</span>
+              </div>
+            </div>
+
+            <!-- 인게임 하단 배너 타이틀 바 (참고 이미지 1 하단바) -->
+            <div class="showcase-bottom-bar">
+              <div class="showcase-bottom-left">
+                <span class="showcase-mode-title" id="showcaseModeTitle">특별 페스(Fes) 모집</span>
+                <span class="showcase-period" id="showcasePeriod">2026.11.17(11:00)~11.24(10:59)까지</span>
+              </div>
+              <div class="showcase-bottom-actions">
+                <button type="button" class="showcase-pick-btn" id="btnPickCustomStudent" title="원하는 픽업 학생 직접 고르기">
+                  🎯 픽업 대상 선택
+                </button>
+                <button type="button" class="showcase-archive-ticket-btn hidden" id="btnOpenArchiveTicketBtn" title="아카이브 모집 티켓 획득 창 열기">
+                  🎫 티켓 획득
+                </button>
+                <button type="button" class="showcase-exchange-btn hidden" id="btnArchiveExchange" title="아카이브 200pt 확정 교환">
+                  ✨ 200pt 확정 교환
+                </button>
+                <button type="button" class="showcase-search-btn" id="openRatesBtn" title="확률 정보 및 출처 보기">
+                  🔍 확률 · 출처
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 모집 제어 바 -->
+          <div class="recruit-controls">
+            <div class="control-options">
+              <label class="toggle-label" id="includeLimitedWrap">
+                <input type="checkbox" id="includeLimitedToggle" checked />
+                <span>한정 3성(수영복·새해 등) 포함</span>
+              </label>
+              <label class="toggle-label">
+                <input type="checkbox" id="useSfxToggle" checked />
+                <span>효과음·학생 음성</span>
+              </label>
+              <div class="voice-lang-switch" id="voiceLangSwitch" role="group" aria-label="학생 음성 언어 선택">
+                <span class="voice-lang-label">음성:</span>
+                <button type="button" class="voice-lang-btn active" data-voice-lang="kr" id="voiceLangKrBtn">한국어</button>
+                <button type="button" class="voice-lang-btn" data-voice-lang="jp" id="voiceLangJpBtn">일본어</button>
+              </div>
+              <label class="toggle-label">
+                <input type="checkbox" id="useMotionToggle" checked />
+                <span>가챠 연출 모션 보기</span>
+              </label>
+              <label class="toggle-label">
+                <input type="checkbox" id="useTicketToggle" checked />
+                <span>보너스 10회 티켓 우선 사용</span>
+              </label>
+            </div>
+
+            <div class="action-buttons">
+              <button type="button" class="ba-btn btn-single" id="btnRecruit1">
+                <span class="btn-main">1회 모집</span>
+                <span class="btn-cost" id="btn1Cost"><img class="btn-gem-icon" src="https://schaledb.com/images/item/icon/currency_icon_gem.webp" alt="" /> 청휘석 120</span>
+              </button>
+
+              <button type="button" class="ba-btn btn-ten" id="btnRecruit10">
+                <span class="btn-main">10회 모집</span>
+                <span class="btn-cost" id="btn10Cost"><img class="btn-gem-icon" src="https://schaledb.com/images/item/icon/currency_icon_gem.webp" alt="" /> 청휘석 1,200</span>
+              </button>
+
+              <button type="button" class="ba-btn btn-reset" id="btnReset">
+                <span class="btn-main">데이터 초기화</span>
+                <span class="btn-cost">청휘석·스택 리셋</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 모집 결과창 -->
+      <section class="results-panel" aria-label="모집 결과">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">모집 결과</h3>
+            <p class="panel-subtitle" id="resultSummaryLine">모집 버튼을 눌러 페스 모집을 시작하세요. (카드 클릭 시 스탠딩 일러스트 확인)</p>
+          </div>
+          <div class="result-badges" id="resultEventBadges"></div>
+        </div>
+
+        <div class="cards-grid" id="resultsGrid">
+          <div class="empty-results">
+            <!-- 참고 이미지 2 우측: 샬레 고래 씰 봉투 -->
+            <div class="schale-whale-envelope" aria-hidden="true">
+              <div class="whale-flap"></div>
+              <div class="whale-seal">🐳</div>
+              <div class="whale-barcode">||| || |||</div>
+            </div>
+            <p>아로나와 프라나가 샬레(S.C.H.A.L.E.) 모집 서류를 준비하고 있습니다.<br /><strong>1회 모집</strong> 또는 <strong>10회 모집</strong>을 눌러보세요!</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 우측: 획득한 3성 목록 통계 및 마일리지/로그 -->
+    <aside class="sidebar-panels">
+      <!-- 획득한 3성 목록 -->
+      <section class="side-card">
+        <div class="side-card-header">
+          <h3>획득한 ★3 학생 목록</h3>
+          <span class="count-chip" id="rosterCountChip">0명</span>
+        </div>
+        <div class="filter-pills" id="rosterFilter">
+          <button type="button" class="filter-pill active" data-filter="all">전체</button>
+          <button type="button" class="filter-pill" data-filter="pickup">신규 픽업</button>
+          <button type="button" class="filter-pill" data-filter="fes_rerun">복각 페스</button>
+          <button type="button" class="filter-pill" data-filter="limited">한정 3성</button>
+          <button type="button" class="filter-pill" data-filter="standard">통상 3성</button>
+        </div>
+        <div class="roster-list" id="threeStarRoster">
+          <div class="empty-side">아직 획득한 ★3 학생이 없습니다.</div>
+        </div>
+      </section>
+
+      <!-- 획득 재화 & 마일리지 요약 -->
+      <section class="side-card">
+        <div class="side-card-header">
+          <h3>보너스 &amp; 누적 재화</h3>
+          <div class="side-header-actions">
+            <button type="button" class="mini-link-btn growth-mini-btn" id="btnSidebarGrowthModal">📈 레벨업</button>
+            <button type="button" class="mini-link-btn upgrade-mini-btn" id="btnSidebarUpgradeModal">✨ 성작</button>
+            <span class="count-chip blue" id="elephTotalChip">엘레프 0개</span>
+          </div>
+        </div>
+        <div class="resource-grid">
+          <div class="resource-item">
+            <img class="res-icon" id="resPickupElephIcon" src="https://schaledb.com/images/item/icon/item_icon_secretstone_ch0346.webp" alt="픽업 전용 엘레프" />
+            <div class="res-meta">
+              <span class="res-name">픽업 전용 엘레프</span>
+              <strong class="res-val" id="resPickupEleph">0개</strong>
+            </div>
+          </div>
+          <div class="resource-item">
+            <img class="res-icon" src="https://schaledb.com/images/item/icon/item_icon_secretstone.webp" alt="학생 엘레프" />
+            <div class="res-meta">
+              <span class="res-name">기타 학생 엘레프</span>
+              <strong class="res-val" id="resOtherEleph">0개</strong>
+            </div>
+          </div>
+          <div class="resource-item">
+            <img class="res-icon" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="신명의 카케라(엘리그마)" />
+            <div class="res-meta">
+              <span class="res-name">신명의 카케라</span>
+              <strong class="res-val" id="resEligma">0개</strong>
+            </div>
+          </div>
+          <div class="resource-item">
+            <img class="res-icon" src="https://schaledb.com/images/item/icon/item_icon_recruitticket_normal_10.webp" alt="10회 모집 티켓" />
+            <div class="res-meta">
+              <span class="res-name">획득 10회 티켓</span>
+              <strong class="res-val" id="resTicketsEarned">0장</strong>
+            </div>
+          </div>
+        </div>
+        <div class="recent-rewards" id="recentRewardsList">
+          <div class="empty-side small">마일리지 달성 보상이 여기에 기록됩니다.</div>
+        </div>
+      </section>
+
+      <!-- 스택 & 천장 발동 이력 -->
+      <section class="side-card">
+        <div class="side-card-header">
+          <h3>스택·모집 로그</h3>
+          <span class="count-chip" id="logCountChip">0건</span>
+        </div>
+        <div class="event-log" id="eventLog">
+          <div class="empty-side small">최근 모집 및 스택 초기화 기록이 표시됩니다.</div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- 출처 및 저작권 안내 푸터 -->
+  <footer class="sources-footer">
+    <div class="sources-inner">
+      <div class="sources-title">자료 및 리소스 출처 (Sources &amp; Credits)</div>
+      <ul class="sources-list">
+        <li>
+          <strong>인게임 UI · 결재 서류 · 청휘석 구입 상점 참고:</strong>
+          사용자 제공 블루 아카이브 인게임/공식 참고 이미지 9종 (픽업 모집 화면, S.C.H.A.L.E. 봉투/결재 서명 화면, 5×2 모집 서류 전개, 신규 패키지 목록, 아로나·프라나 합동 결재 화면, 청휘석 구입 상점 화면 3종) 기반 웹 구현
+        </li>
+        <li>
+          <strong>캐릭터 일러스트 · 음성 · 재화 아이콘 및 데이터:</strong>
+          <a href="https://schaledb.com" target="_blank" rel="noopener noreferrer">SchaleDB (schaledb.com)</a> &amp;
+          <a href="https://blue-utils.me/tool/voice" target="_blank" rel="noopener noreferrer">Blue-Utils Voice Room (blue-utils.me)</a> —
+          학생 일러스트(<code>portrait/{Id}.webp</code>, <code>collection/{Id}.webp</code>), 한국어 더빙 음성(<code>voc_kr/*.ogg</code> · 242명), 일본어 음성(<code>r2.schaledb.com/voice/*.mp3</code> · 전 256명), 청휘석·모집 티켓·AP·전술 교육 BD·기술 노트·선물 상자·기동석·학생별 엘레프 공식 아이콘(<code>items.min.json</code>) ·
+          총 256종 수록 (통상 ★3 160종 · 페스 ★3 16종 · 한정 ★3 45종 · ★2 24종 · ★1 11종 / 배포 전용 1성 28종 제외)
+        </li>
+        <li>
+          <strong>아로나 · 프라나 · 엘리그마 · 아카이브 티켓 아이콘:</strong>
+          <a href="https://bluearchive.wiki" target="_blank" rel="noopener noreferrer">Blue Archive Wiki (bluearchive.wiki)</a> —
+          아로나(<code>Arona.png</code>), 프라나(<code>Plana.png</code>), 신명의 카케라(<code>Item_Icon_SecretStone.png</code>), 아카이브 모집 티켓(<code>Item_Icon_RecruitTicket_SelectPickup_1.png</code>, <code>Item_Icon_RecruitTicket_SelectPickup_10.png</code>)
+        </li>
+        <li>
+          <strong>가챠 연출 및 효과음 참고:</strong>
+          YouTube <a href="https://youtu.be/Cr7rpb_9OFc" target="_blank" rel="noopener noreferrer">[블루아카이브] 가챠 연출 (외로이)</a> ·
+          <a href="https://youtu.be/9cEM1J4YU3w" target="_blank" rel="noopener noreferrer">겁나 귀여운 블루아카 가챠 연출 2.0 (Arisu archive)</a> 및
+          2026년 11월 개편 페스 사양 참고, Web Audio API 클라이언트 합성 사운드 자체 구현
+        </li>
+        <li>
+          <strong>원작 및 IP 저작권:</strong>
+          &copy; NEXON Games Co., Ltd. &amp; Yostar, Inc. (Blue Archive / 블루 아카이브) — 본 페이지는 비영리 팬 시뮬레이터입니다.
+        </li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- 인게임 '청휘석 구입' 상점 창 (사용자 제공 스크린샷 3종 1:1 재현) -->
+  <div class="modal-backdrop hidden" id="chargeModal" role="dialog" aria-modal="true" aria-labelledby="chargeModalTitle">
+    <div class="modal-box ba-shop-modal">
+      <div class="ba-shop-topbar">
+        <div class="ba-shop-topbar-left">
+          <div class="shop-balance-pill">
+            <img class="cur-img gem" src="https://schaledb.com/images/item/icon/currency_icon_gem.webp" alt="청휘석" />
+            <strong id="chargeModalOwned">24,000</strong>
+          </div>
+          <span class="shop-virtual-krw" id="shopVirtualKrw">가상 결제: KRW 0</span>
+        </div>
+        <h3 class="shop-center-title" id="chargeModalTitle">청휘석 구입</h3>
+        <div class="ba-shop-topbar-right">
+          <button type="button" class="mini-link-btn" id="btnResetShopLimits" title="상품별 구매 횟수 초기화">횟수 리셋</button>
+          <button type="button" class="ba-shop-close" data-close-modal="chargeModal" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <!-- 인게임 상점 3탭: 청휘석 | 패키지 | 성장 재화(무제한) -->
+      <div class="ba-shop-tabs ba-shop-tabs-3" role="tablist">
+        <button type="button" class="ba-shop-tab active" data-shop-tab="pyroxene" role="tab" aria-selected="true">청휘석</button>
+        <button type="button" class="ba-shop-tab" data-shop-tab="packages" role="tab" aria-selected="false">패키지</button>
+        <button type="button" class="ba-shop-tab" data-shop-tab="growth" role="tab" aria-selected="false">성장 재화 (무제한)</button>
+      </div>
+
+      <div class="ba-shop-body">
+        <!-- 탭 1: '청휘석' 상품 (첨부 스크린샷 3종 기반) -->
+        <div class="ba-shop-grid" id="shopGridPyroxene">
+          <button type="button" class="ba-pack-card" data-pack-id="monthly_6600" data-charge-amount="6600" data-krw="99000" data-limit="3" data-limit-label="월간 3회 구매 가능">
+            <span class="ba-tag-hot">HOT</span>
+            <div class="ba-pack-title">월간 청휘석 6600개<br /><span>[4000개+(보너스)2600개]</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-a" src="https://static.wikitide.net/bluearchivewiki/e/e6/Arona.png" alt="아로나" />
+              <img class="pack-char-b" src="https://static.wikitide.net/bluearchivewiki/d/d6/Plana.png" alt="프라나" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">월간 3회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>99,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="normal_6600" data-charge-amount="6600" data-krw="99000" data-limit="3" data-limit-label="3회 구매 가능">
+            <span class="ba-tag-hot">HOT</span>
+            <div class="ba-pack-title">청휘석 6600개<br /><span>[4000개+(보너스)2600개]</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-solo" src="https://static.wikitide.net/bluearchivewiki/e/e6/Arona.png" alt="아로나" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">3회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>99,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="first_8000" data-charge-amount="8000" data-krw="99000" data-limit="1" data-limit-label="1회 구매 가능">
+            <span class="ba-tag-hot">HOT</span>
+            <div class="ba-pack-title">청휘석 8000개<br /><span>[4000개+(보너스)4000개]</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-a" src="https://static.wikitide.net/bluearchivewiki/e/e6/Arona.png" alt="아로나" />
+              <img class="pack-char-b" src="https://static.wikitide.net/bluearchivewiki/d/d6/Plana.png" alt="프라나" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>99,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pack_3920" data-charge-amount="3920" data-krw="49000" data-limit="1" data-limit-label="1회 구매 가능">
+            <span class="ba-tag-hot">HOT</span>
+            <div class="ba-pack-title">청휘석 3920개<br /><span>[1960개+(보너스)1960개]</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-a" src="https://schaledb.com/images/student/collection/13006.webp" alt="무츠키" />
+              <img class="pack-char-b" src="https://schaledb.com/images/student/collection/16000.webp" alt="하루카" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>49,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pack_3225" data-charge-amount="3225" data-krw="49000" data-limit="1" data-limit-label="1회 구매 가능">
+            <span class="ba-tag-new">NEW</span>
+            <div class="ba-pack-title">청휘석 3225개<br /><span>1960개+1265개(보너스)</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-a" src="https://schaledb.com/images/student/collection/13006.webp" alt="무츠키" />
+              <img class="pack-char-b" src="https://schaledb.com/images/student/collection/16000.webp" alt="하루카" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>49,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pack_2352" data-charge-amount="2352" data-krw="29000" data-limit="1" data-limit-label="1회 구매 가능">
+            <span class="ba-tag-hot">HOT</span>
+            <div class="ba-pack-title">청휘석 2352개<br /><span>[1176개+(보너스)1176개]</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-a" src="https://schaledb.com/images/student/collection/10010.webp" alt="시로코" />
+              <img class="pack-char-b" src="https://schaledb.com/images/student/collection/23005.webp" alt="아야네" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>29,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pack_1935" data-charge-amount="1935" data-krw="29000" data-limit="1" data-limit-label="1회 구매 가능">
+            <span class="ba-tag-new">NEW</span>
+            <div class="ba-pack-title">청휘석 1935개<br /><span>1176개+759개(보너스)</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-a" src="https://schaledb.com/images/student/collection/10010.webp" alt="시로코" />
+              <img class="pack-char-b" src="https://schaledb.com/images/student/collection/23005.webp" alt="아야네" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>29,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pack_1184" data-charge-amount="1184" data-krw="15000" data-limit="1" data-limit-label="1회 구매 가능">
+            <span class="ba-tag-hot">HOT</span>
+            <div class="ba-pack-title">청휘석 1184개<br /><span>[592개+(보너스)592개]</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-solo" src="https://schaledb.com/images/student/collection/13010.webp" alt="유우카" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>15,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pack_420" data-charge-amount="420" data-krw="4400" data-limit="0" data-limit-label="무제한 구매 가능">
+            <div class="ba-pack-title">청휘석 420개<br /><span>[360개+(보너스)60개]</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-solo" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="청휘석" />
+            </div>
+            <div class="ba-limit-bar">무제한 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>4,400</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+        </div>
+
+        <!-- 탭 2: '패키지' 상품 (실제 블루아카이브 한국 서버 KRW 패키지 가격 적용) -->
+        <div class="ba-shop-grid hidden" id="shopGridPackages">
+          <button type="button" class="ba-pack-card" data-pack-id="pkg_half_monthly" data-charge-amount="776" data-krw="4400" data-limit="1" data-limit-label="월간 1회 구매 가능">
+            <span class="ba-tag-hot">인기</span>
+            <div class="ba-pack-title">하프 월간 청휘석 패키지<br /><span>즉시 176 + 일일 20×30 (총 776개)</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-solo" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="청휘석" />
+            </div>
+            <div class="ba-limit-bar">월간 1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>4,400</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pkg_monthly" data-charge-amount="1592" data-krw="9900" data-limit="1" data-limit-label="월간 1회 구매 가능">
+            <span class="ba-tag-hot">필수</span>
+            <div class="ba-pack-title">월간 청휘석 패키지<br /><span>즉시 392 + 일일 40×30 (총 1,592개)</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-gem-solo" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="청휘석" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">월간 1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>9,900</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pkg_recruit_support" data-charge-amount="600" data-krw="4400" data-limit="2" data-limit-label="2회 구매 가능">
+            <span class="ba-tag-new">NEW</span>
+            <div class="ba-pack-title">모집 지원 패키지<br /><span>1회 모집 티켓×5 (청휘석 600 상당)</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-solo" src="https://schaledb.com/images/item/icon/item_icon_recruitticket_normal_1.webp" alt="1회 모집 티켓" />
+            </div>
+            <div class="ba-limit-bar">2회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>4,400</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pkg_10ticket" data-charge-amount="1200" data-krw="15000" data-limit="1" data-limit-label="1회 구매 가능">
+            <span class="ba-tag-new">NEW</span>
+            <div class="ba-pack-title">스페셜 10회 모집 패키지<br /><span>10회 모집 티켓×1 (청휘석 1,200 상당)</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-solo" src="https://schaledb.com/images/item/icon/item_icon_recruitticket_normal_10.webp" alt="10회 모집 티켓" />
+            </div>
+            <div class="ba-limit-bar">1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>15,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pkg_growth_2400" data-charge-amount="2400" data-krw="29000" data-limit="1" data-limit-label="1회 구매 가능">
+            <span class="ba-tag-new">NEW</span>
+            <div class="ba-pack-title">페스 성장·모집 패키지<br /><span>청휘석 1,200 + 10회 티켓 (총 2,400 상당)</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-char-a" src="https://schaledb.com/images/item/icon/item_icon_recruitticket_normal_10.webp" alt="10회 티켓" />
+              <img class="pack-char-b" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="엘리그마" />
+            </div>
+            <div class="ba-limit-bar">1회 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>29,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="pkg_sim_12000" data-charge-amount="12000" data-krw="179000" data-limit="0" data-limit-label="시뮬레이터 무제한">
+            <span class="ba-tag-hot">대용량</span>
+            <div class="ba-pack-title">시뮬레이터 100스택 팩<br /><span>청휘석 12,000개 일괄 충전</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-bg left" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+              <img class="pack-char-solo" src="https://static.wikitide.net/bluearchivewiki/e/e6/Arona.png" alt="아로나" />
+              <img class="pack-gem-bg right" src="https://schaledb.com/images/item/full/currency_icon_gem.webp" alt="" />
+            </div>
+            <div class="ba-limit-bar">무제한 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>179,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+        </div>
+
+        <!-- 탭 3: '성장 재화(무제한)' 상점 (보고서 · 기술 노트 · 전술 교육 BD · 크레딧 · 엘리그마 현금화 스타일 무제한 구매) -->
+        <div class="ba-shop-grid hidden" id="shopGridGrowth">
+          <button type="button" class="ba-pack-card" data-pack-id="grow_report_pack" data-charge-amount="0" data-grant-exp="1500000" data-grant-credits="2000000" data-krw="15000" data-limit="0" data-limit-label="무제한 구매 가능">
+            <span class="ba-tag-hot">인기</span>
+            <div class="ba-pack-title">활동 보고서 대용량 팩<br /><span>보고서 EXP +1,500,000 · 크레딧 +200만</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-char-a" src="https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" alt="최상급 활동 보고서" />
+              <img class="pack-char-b" src="https://schaledb.com/images/item/icon/item_icon_expitem_2.webp" alt="상급 활동 보고서" />
+            </div>
+            <div class="ba-limit-bar">무제한 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>15,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="grow_note_pack" data-charge-amount="0" data-grant-notes="200" data-grant-credits="3000000" data-krw="24000" data-limit="0" data-limit-label="무제한 구매 가능">
+            <span class="ba-tag-new">NEW</span>
+            <div class="ba-pack-title">스킬 성장 기술 노트 팩<br /><span>기술 노트 선택 상자 ×200 · 크레딧 +300만</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-char-a" src="https://schaledb.com/images/item/icon/item_icon_skillbook_selection_3.webp" alt="최상급 기술 노트" />
+              <img class="pack-char-b" src="https://schaledb.com/images/item/icon/item_icon_skillbook_selection_2.webp" alt="상급 기술 노트" />
+            </div>
+            <div class="ba-limit-bar">무제한 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>24,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="grow_bd_pack" data-charge-amount="0" data-grant-bds="80" data-grant-credits="3000000" data-krw="24000" data-limit="0" data-limit-label="무제한 구매 가능">
+            <span class="ba-tag-new">NEW</span>
+            <div class="ba-pack-title">EX 스킬 교육 BD 팩<br /><span>전술 교육 BD 선택 상자 ×80 · 크레딧 +300만</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-char-a" src="https://schaledb.com/images/item/icon/item_icon_exskillcd_selection_3.webp" alt="최상급 BD" />
+              <img class="pack-char-b" src="https://schaledb.com/images/item/icon/item_icon_exskillcd_selection_2.webp" alt="상급 BD" />
+            </div>
+            <div class="ba-limit-bar">무제한 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>24,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="grow_credit_pack" data-charge-amount="400" data-grant-credits="15000000" data-krw="9900" data-limit="0" data-limit-label="무제한 구매 가능">
+            <span class="ba-tag-hot">가성비</span>
+            <div class="ba-pack-title">크레딧 보급 패키지<br /><span>크레딧 +15,000,000 · 청휘석 +400</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-solo" src="https://schaledb.com/images/item/icon/currency_icon_gold.webp" alt="크레딧" />
+            </div>
+            <div class="ba-limit-bar">무제한 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>9,900</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="grow_eligma_pack" data-charge-amount="600" data-grant-eligma="500" data-grant-credits="5000000" data-krw="49000" data-limit="0" data-limit-label="무제한 구매 가능">
+            <span class="ba-tag-hot">HOT</span>
+            <div class="ba-pack-title">신명의 카케라 성장 팩<br /><span>엘리그마 +500개 · 크레딧 +500만 · 청휘석 600</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-gem-solo" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="엘리그마" />
+            </div>
+            <div class="ba-limit-bar">무제한 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>49,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+
+          <button type="button" class="ba-pack-card" data-pack-id="grow_master_pack" data-charge-amount="1200" data-grant-exp="6000000" data-grant-notes="500" data-grant-bds="200" data-grant-credits="30000000" data-grant-eligma="1200" data-krw="99000" data-limit="0" data-limit-label="무제한 구매 가능">
+            <span class="ba-tag-hot">올인원</span>
+            <div class="ba-pack-title">학생 완벽 육성 마스터 팩<br /><span>EXP 600만·노트 500·BD 200·크레딧 3천만·엘리그마 1,200</span></div>
+            <div class="ba-pack-art-stage">
+              <img class="pack-char-a" src="https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" alt="보고서" />
+              <img class="pack-char-b" src="https://schaledb.com/images/item/icon/item_icon_skillbook_selection_3.webp" alt="노트" />
+            </div>
+            <div class="ba-limit-bar">무제한 구매 가능</div>
+            <div class="ba-buy-btn"><span class="buy-krw">KRW <strong>99,000</strong></span><span class="buy-cta">구매하기</span></div>
+          </button>
+        </div>
+
+        <form class="custom-charge-row" id="customChargeForm">
+          <input
+            type="number"
+            id="customChargeInput"
+            min="1"
+            max="9999999"
+            step="1"
+            value="12000"
+            placeholder="원하는 청휘석 수량 직접 입력 (무제한)"
+            aria-label="충전할 청휘석 수량"
+          />
+          <button type="submit" class="custom-charge-btn" id="btnCustomCharge">직접 무료 충전</button>
+        </form>
+
+        <div class="ba-shop-notes">
+          * 본 창은 시뮬레이터 전용 무료 충전소이며 실제 결제는 이루어지지 않습니다.<br />
+          * 청휘석·패키지 구성 및 KRW 가격은 첨부된 인게임 '청휘석 구입' 스크린샷 3종과 공식 패키지 가격 체계를 참고했습니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 인게임 가챠 결재·전개·컷인 오버레이 (참고 이미지 2, 3, 4, 6) -->
+  <div class="gacha-overlay hidden" id="gachaOverlay" role="dialog" aria-modal="true" aria-label="모집 연출 화면">
+    <div class="gacha-bg-rays" id="gachaBgRays" aria-hidden="true"></div>
+    <div class="gacha-diamond-frame" aria-hidden="true"></div>
+
+    <div class="gacha-topbar">
+      <span class="gacha-stage-pill" id="gachaStagePill">S.C.H.A.L.E RECRUITMENT</span>
+      <button type="button" class="gacha-skip-btn" id="gachaSkipBtn">SKIP &gt;&gt;</button>
+    </div>
+
+    <!-- 단계 0: 인게임 1초~6초 인트로 연출 (아로나 등장 -> 고래 씰 봉투 -> 하트 토스 -> 핑크 다이아 락온 -> 결재 서류 전환) -->
+    <div class="gacha-intro-stage hidden" id="gachaIntroStage" data-intro-phase="popup">
+      <div class="intro-speedlines" aria-hidden="true"></div>
+      <div class="intro-triangles" aria-hidden="true">
+        <span class="intro-tri t1"></span>
+        <span class="intro-tri t2"></span>
+        <span class="intro-tri t3"></span>
+        <span class="intro-tri t4"></span>
+        <span class="intro-tri t5"></span>
+        <span class="intro-tri t6"></span>
+      </div>
+      <div class="intro-diamond-ring" aria-hidden="true"></div>
+      <div class="intro-pink-wash" aria-hidden="true"></div>
+
+      <div class="intro-center-actor">
+        <!-- 머리 위 시안/레인보우 헤일로 (영상 1.0s, 4.0s) -->
+        <div class="intro-halo-ring" aria-hidden="true"></div>
+
+        <!-- 아로나 & (3성 반응 시) 프라나 등장 -->
+        <div class="intro-chars-wrap">
+          <img class="intro-plana-peek" id="introPlanaPeek" src="https://static.wikitide.net/bluearchivewiki/d/d6/Plana.png" alt="프라나" />
+          <img class="intro-arona-main" id="introAronaMain" src="https://static.wikitide.net/bluearchivewiki/e/e6/Arona.png" alt="아로나" />
+        </div>
+
+        <!-- 샬레 고래 씰 블루 봉투 (영상 2.0s~3.5s) -->
+        <div class="intro-whale-envelope" id="introWhaleEnvelope" aria-hidden="true">
+          <div class="intro-env-flap"></div>
+          <div class="intro-env-seal">🐳</div>
+          <div class="intro-env-barcode">||| || |||</div>
+          <span class="intro-spark s1">✦</span>
+          <span class="intro-spark s2">✦</span>
+          <span class="intro-spark s3">✦</span>
+        </div>
+
+        <!-- 하트 스월 리본 & 상승 문서 (영상 4.0s~4.8s: 3성=핑크 / 1~2성=파란색) -->
+        <svg class="intro-heart-swirl" viewBox="0 0 220 150" aria-hidden="true">
+          <defs>
+            <linearGradient id="baHeartGradBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0284c7" />
+              <stop offset="50%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#22d3ee" />
+            </linearGradient>
+            <linearGradient id="baHeartGradPink" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f43f5e" />
+              <stop offset="50%" stop-color="#ec4899" />
+              <stop offset="100%" stop-color="#a855f7" />
+            </linearGradient>
+          </defs>
+          <path class="intro-heart-path" d="M110 128 C78 96, 28 74, 42 40 C54 14, 96 24, 110 62 C124 22, 166 14, 178 40 C192 74, 142 98, 110 128 Z" fill="none" stroke="url(#baHeartGradBlue)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+        <!-- 5.0s~6.0s 다이아몬드 락온 결재 서류 프리뷰 -->
+        <div class="intro-sheet-slam" aria-hidden="true">
+          <div class="intro-slam-badge">S.C.H.A.L.E</div>
+          <div class="intro-slam-seal"></div>
+          <div class="intro-slam-sigbox"></div>
+        </div>
+      </div>
+
+      <div class="intro-caption-bar" id="introCaptionBar">SHITTIM CHEST · 아로나가 모집 서류를 준비하고 있습니다 (클릭 시 바로 결재 서명으로 이동)</div>
+    </div>
+
+    <!-- 단계 1: 아로나 & 프라나 S.C.H.A.L.E 결재 서류 + 사인 모션 (참고 이미지 4, 6 & 영상 00:06~00:10) -->
+    <div class="gacha-envelope-stage hidden" id="gachaEnvelopeStage">
+      <div class="shittim-duo-stage" id="shittimDuoStage">
+        <div class="ai-companion plana-companion" id="planaCompanion" title="클릭해서 프라나 쓰다듬기 ♥">
+          <div class="pat-hearts" id="planaHearts" aria-hidden="true"></div>
+          <img src="https://static.wikitide.net/bluearchivewiki/d/d6/Plana.png" alt="프라나 일러스트 (출처: Blue Archive Wiki)" />
+          <span class="ai-nameplate plana">프라나 · 쓰다듬기 ♥</span>
+        </div>
+
+        <div class="schale-approval-sheet-wrap">
+          <div class="ai-dialogue-bubble" id="aiDialogueBubble">
+            아로나: 선생님! 결재 부탁드립니다!
+          </div>
+
+          <!-- S.C.H.A.L.E. 결재 서류 본체 (참고 이미지 2 좌측 & 이미지 4, 6) -->
+          <div class="schale-sheet" id="gachaEnvelope">
+            <div class="schale-sheet-inner">
+              <div class="schale-club-badge">
+                <span>Independent Federal Investigation Club</span>
+                <strong>S.C.H.A.L.E</strong>
+              </div>
+
+              <!-- 샬레 헤일로 & 나침반 워터마크 SVG -->
+              <svg class="schale-watermark" viewBox="0 0 200 200" aria-hidden="true">
+                <ellipse cx="100" cy="36" rx="52" ry="12" fill="none" stroke="currentColor" stroke-width="4" />
+                <circle cx="100" cy="108" r="54" fill="none" stroke="currentColor" stroke-width="5" />
+                <circle cx="100" cy="108" r="42" fill="none" stroke="currentColor" stroke-width="2" />
+                <line x1="100" y1="34" x2="100" y2="184" stroke="currentColor" stroke-width="2.5" />
+                <line x1="24" y1="108" x2="176" y2="108" stroke="currentColor" stroke-width="2.5" />
+                <path d="M100 84 L106 102 L124 108 L106 114 L100 132 L94 114 L76 108 L94 102 Z" fill="none" stroke="currentColor" stroke-width="2.5" />
+              </svg>
+
+              <div class="envelope-rarity-chip" id="envelopeRarityHint">S.C.H.A.L.E 결재 대기</div>
+
+              <!-- 핑크 사선 줄무늬 Signature 박스 (참고 이미지 4, 6) -->
+              <div class="signature-zone" id="signatureZone">
+                <span class="signature-corner-label">Signature</span>
+                <canvas id="signatureCanvas" width="320" height="112"></canvas>
+                <span class="signature-placeholder" id="signaturePlaceholder">여기에 직접 사인해 주세요!</span>
+              </div>
+
+              <div class="approval-prompt-text" id="approvalPromptText">결재 부탁드립니다!</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-companion arona-companion" id="aronaCompanion" title="클릭해서 아로나 쓰다듬기 ♥">
+          <div class="pat-hearts" id="aronaHearts" aria-hidden="true"></div>
+          <img src="https://static.wikitide.net/bluearchivewiki/e/e6/Arona.png" alt="아로나 일러스트 (출처: Blue Archive Wiki)" />
+          <span class="ai-nameplate arona">아로나 · 쓰다듬기 ♥</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 단계 2: 5×2 샬레 모집 서류 전개 모션 (참고 이미지 3) -->
+    <div class="gacha-launch-stage hidden" id="gachaLaunchStage">
+      <div class="launch-ring" aria-hidden="true"></div>
+      <div class="launch-cards-fan" id="launchCardsFan"></div>
+      <div class="launch-caption">S.C.H.A.L.E. 모집 서류가 전개되었습니다! (클릭 시 바로 학생 공개)</div>
+    </div>
+
+    <!-- 단계 3: 인게임 학생 1명씩 순차 공개 컷인 (영상 00:13~00:57 1:1 재현: S.C.H.A.L.E Admission application 카드 + 좌하단 네이비 네임박스) -->
+    <div class="gacha-cutin-stage hidden" id="gachaCutinStage">
+      <div class="cutin-flash" aria-hidden="true"></div>
+      <div class="cutin-bg-triangles" aria-hidden="true"></div>
+
+      <!-- ★3 등장 인트로 리본 (영상 00:25, 00:42: 학교 엠블럼 + 중앙 가로 대사 바) -->
+      <div class="cutin-intro-ribbon hidden" id="cutinIntroRibbon">
+        <img class="intro-school-emblem" id="cutinIntroEmblem" src="https://schaledb.com/images/schoolicon/ETC.png" alt="" />
+        <div class="intro-quote-band" id="cutinIntroQuote">“…”</div>
+      </div>
+
+      <!-- 좌상단 중복 획득 아이템 카드 (영상 00:35, 00:54) -->
+      <div class="cutin-dup-reward-panel hidden" id="cutinDupRewardPanel">
+        <div class="dup-reward-header">아이템 획득</div>
+        <div class="cutin-reward-box" id="cutinRewardBox"></div>
+      </div>
+
+      <div class="cutin-ingame-layout">
+        <!-- 중앙 좌측: 학생 스탠딩 + 좌하단 다크 네이비 네임/대사 박스 (영상 00:14, 00:31, 00:47) -->
+        <div class="cutin-character-stage">
+          <div class="cutin-portrait-wrap" id="cutinPortraitWrap">
+            <img id="cutinPortrait" src="" alt="" />
+          </div>
+
+          <div class="cutin-navy-nameplate" id="cutinDialogueBar">
+            <div class="nameplate-top-row">
+              <div class="nameplate-identity">
+                <div class="cutin-stars" id="cutinStars">★★★</div>
+                <div class="nameplate-title-line">
+                  <h2 class="cutin-name" id="cutinName"></h2>
+                  <span class="cutin-cv" id="cutinCv"></span>
+                </div>
+              </div>
+              <div class="cutin-badges" id="cutinBadges"></div>
+            </div>
+            <div class="nameplate-divider"></div>
+            <div class="nameplate-quote-row">
+              <span class="cutin-speaker-pill" id="cutinSpeakerPill"></span>
+              <p class="cutin-quote" id="cutinQuote"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: S.C.H.A.L.E Admission application 입학 서류 카드 (영상 00:14, 00:31, 00:47) -->
+        <div class="cutin-right-panel admission-card" id="cutinInfoPanel">
+          <div class="admission-card-kicker">S.C.H.A.L.E. Admission application</div>
+          <div class="admission-school-row">
+            <img class="admission-school-emblem" id="cutinSchoolEmblem" src="https://schaledb.com/images/schoolicon/ETC.png" alt="" />
+            <div class="cutin-school-tag" id="cutinSchoolTag">S.C.H.A.L.E</div>
+          </div>
+
+          <div class="admission-specs">
+            <div class="admission-row">
+              <span class="spec-label">동아리</span>
+              <strong class="spec-val" id="cutinClub">-</strong>
+            </div>
+            <div class="admission-row">
+              <span class="spec-label">전술 역할</span>
+              <strong class="spec-val squad-val" id="cutinSquad">STRIKER</strong>
+            </div>
+            <div class="admission-row">
+              <span class="spec-label">사용 무기</span>
+              <strong class="spec-val" id="cutinWeapon">-</strong>
+            </div>
+            <div class="admission-row">
+              <span class="spec-label">생일</span>
+              <strong class="spec-val" id="cutinBirthday">-</strong>
+            </div>
+          </div>
+
+          <div class="cutin-voice-row">
+            <div class="cutin-voice-controls">
+              <div class="voice-lang-switch mini">
+                <button type="button" class="voice-lang-btn active" data-voice-lang="kr" id="cutinLangKrBtn">KR</button>
+                <button type="button" class="voice-lang-btn" data-voice-lang="jp" id="cutinLangJpBtn">JP</button>
+              </div>
+              <button type="button" class="mini-link-btn" id="cutinVoiceBtn">🔊 음성 다시 듣기</button>
+              <span class="voice-status-tag" id="cutinVoiceStatus">한국어</span>
+            </div>
+            <span class="cutin-meta" id="cutinMeta"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우하단 클릭 링 인디케이터 (영상 00:16, 00:32, 00:48) -->
+      <div class="cutin-ring-next">
+        <span class="tap-ring-circle" aria-hidden="true"></span>
+        <span class="cutin-tap-hint" id="cutinTapHint">CLICK ▶</span>
+      </div>
+    </div>
+
+    <!-- 단계 4: 최종 모집 결과 요약 화면 (5명 × 2줄 + 총 획득 엘리그마 표시) -->
+    <div class="gacha-summary-stage hidden" id="gachaSummaryStage">
+      <div class="summary-panel-card">
+        <div class="summary-header">
+          <div>
+            <span class="summary-kicker">RECRUITMENT RESULT</span>
+            <h2 class="summary-title">모집 결과</h2>
+          </div>
+          <div class="summary-stack-pill" id="summaryStackPill">특별 스택 0 / 200</div>
+        </div>
+
+        <div class="summary-cards-grid" id="summaryCardsGrid"></div>
+
+        <div class="summary-footer-bar">
+          <div class="summary-acquired-box">
+            <span class="acquired-label">이번 모집 획득 재화</span>
+            <div class="acquired-items">
+              <span class="acquired-chip eligma" id="summaryEligmaTotal"><img class="inline-item-icon" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="엘리그마" /> 신명의 카케라(엘리그마) ×0</span>
+              <span class="acquired-chip eleph" id="summaryElephTotal"><img class="inline-item-icon" src="https://schaledb.com/images/item/icon/item_icon_secretstone.webp" alt="엘레프" /> ★ 엘레프 ×0</span>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="summary-btn share" id="gachaSummaryShareBtn">🔗 결과 공유</button>
+            <button type="button" class="summary-btn again" id="gachaSummaryAgainBtn">다시 모집</button>
+            <button type="button" class="summary-btn confirm" id="gachaSummaryConfirmBtn">확인</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 학생 스탠딩 일러스트 상세 모달 -->
+  <div class="modal-backdrop hidden" id="studentModal" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+    <div class="modal-box student-modal-box">
+      <div class="modal-header">
+        <h3 id="studentModalTitle">학생 정보</h3>
+        <button type="button" class="modal-close" data-close-modal="studentModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body student-modal-body">
+        <div class="student-modal-art">
+          <img id="studentModalImg" src="" alt="" />
+        </div>
+        <div class="student-modal-info">
+          <div id="studentModalStars" class="student-modal-stars"></div>
+          <h4 id="studentModalName"></h4>
+          <p id="studentModalQuote" class="student-modal-quote"></p>
+          <div class="student-voice-controls">
+            <div class="voice-lang-switch mini">
+              <button type="button" class="voice-lang-btn active" data-voice-lang="kr" id="studentLangKrBtn">한국어</button>
+              <button type="button" class="voice-lang-btn" data-voice-lang="jp" id="studentLangJpBtn">일본어</button>
+            </div>
+            <button type="button" class="mini-link-btn student-voice-btn" id="studentVoiceBtn">🔊 영입 음성 듣기</button>
+            <button type="button" class="mini-link-btn growth-mini-btn" id="btnOpenGrowthForStudent">📈 레벨업·스킬</button>
+            <button type="button" class="mini-link-btn upgrade-mini-btn" id="btnOpenUpgradeForStudent">✨ 이 학생 성작하기</button>
+            <span class="voice-status-tag" id="studentVoiceStatus">한국어</span>
+          </div>
+          <div id="studentModalCredit" class="student-modal-credit"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 확률 정보 및 출처 모달 -->
+  <div class="modal-backdrop hidden" id="ratesModal" role="dialog" aria-modal="true" aria-labelledby="ratesModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="ratesModalTitle">페스(Fes) 모집 확률 · 규칙 · 출처</h3>
+        <button type="button" class="modal-close" data-close-modal="ratesModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <h4>1. 페스 / 한정 / 통상 / 아카이브 모집 확률 (2026.11 규격)</h4>
+        <table class="ba-table">
+          <thead>
+            <tr><th>모집 구분</th><th>대상 픽업 3성</th><th>비픽업 3성</th><th>10번째 보정</th><th>스택·천장 규칙</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>페스(Fes)</strong></td><td><strong>0.7%</strong> (페스 선택)</td><td>복각 페스 0.9% + 통상/한정 4.4%</td><td>★3 6% / ★2 94%</td><td>특별 스택 100(★3 50%픽업) · 200 확정</td></tr>
+            <tr><td><strong>한정 픽업</strong></td><td><strong>0.7%</strong> (한정 직접 선택)</td><td>통상/타 한정 2.3%</td><td>★3 3% / ★2 97%</td><td>한정 스택 100(★3 50%픽업) · 200 확정</td></tr>
+            <tr><td><strong>통상 픽업</strong></td><td><strong>0.7%</strong> (통상 직접 선택)</td><td>일반 통상 2.3% (한정 제외)</td><td>★3 3% / ★2 97%</td><td>일반 스택 100(★3 50%픽업) · 200 확정</td></tr>
+            <tr><td><strong>아카이브</strong></td><td><strong>0.7%</strong> (38종 중 선택)</td><td>아카이브 ★3 2.3% (한정/신규 제외)</td><td>★3 3% / ★2 97%</td><td>아카이브 포인트 200pt 달성 시 직접 교환 (자동 초기화 없음)</td></tr>
+          </tbody>
+        </table>
+
+        <h4>2. 아카이브 모집 · 티켓 획득 안내</h4>
+        <ul class="modal-list">
+          <li><strong>아카이브 대상 학생 38종:</strong> 공식 <code>IsLimited[0]=4</code> 기준 구형 통상 ★3 38명(아코, 슌, 아루, 호시노, 히나, 히비키, 이오리, 아즈사, 코하루 등) 중 원하는 학생을 언제든 대상 지정해 0.7% 확률로 모집할 수 있습니다.</li>
+          <li><strong>전용 티켓 우선 사용:</strong> 1회/10회 아카이브 모집 티켓을 상단바 <code>+</code> 또는 <strong>티켓 획득</strong> 창에서 계정 레벨 달성(60회)·가이드 미션(140회)·자유 수령으로 얻어 청휘석 없이 우선 소모할 수 있습니다.</li>
+        </ul>
+
+        <h4>3. 일러스트, 연출, 아이콘 및 UI 출처</h4>
+        <ul class="modal-list">
+          <li><strong>UI·결재 모션·청휘석 상점 참고:</strong> 사용자 제공 블루 아카이브 참고 이미지 9종 (픽업 모집 창, S.C.H.A.L.E. 봉투/결재 시트, 5×2 모집 서류 전개, 신규 패키지 목록, 아로나·프라나 합동 결재 화면, 청휘석 구입 상점 화면 3종)</li>
+          <li><strong>학생 일러스트 · 재화/아이템 아이콘 · 학원 마크 · 음성 · 데이터:</strong> <a href="https://schaledb.com" target="_blank" rel="noopener noreferrer">SchaleDB (https://schaledb.com)</a> (일어 <code>r2.schaledb.com/voice/*.mp3</code>, 학원 아이콘 <code>schoolicon/*.png</code>, 재화·BD·노트·엘레프 아이콘 <code>items.min.json</code>, 아카이브 풀 분류) &amp; <a href="https://blue-utils.me/tool/voice" target="_blank" rel="noopener noreferrer">Blue-Utils (blue-utils.me)</a> (한국어 더빙 <code>voc_kr/*.ogg</code> 242명 / 미지원·콜라보 14종 일어 폴백)</li>
+          <li><strong>아로나 &amp; 프라나 일러스트 · 엘리그마 · 아카이브 티켓 아이콘:</strong> <a href="https://bluearchive.wiki" target="_blank" rel="noopener noreferrer">Blue Archive Wiki (https://bluearchive.wiki)</a></li>
+          <li><strong>가챠 연출 및 효과음 참고:</strong> <a href="https://youtu.be/Cr7rpb_9OFc" target="_blank" rel="noopener noreferrer">YouTube · [블루아카이브] 가챠 연출 (외로이)</a> · <a href="https://youtu.be/9cEM1J4YU3w" target="_blank" rel="noopener noreferrer">겁나 귀여운 블루아카 가챠 연출 2.0 (Arisu archive)</a></li>
+          <li><strong>원작 저작권:</strong> NEXON Games / Yostar (Blue Archive)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 마일리지 보상표 모달 -->
+  <div class="modal-backdrop hidden" id="mileageModal" role="dialog" aria-modal="true" aria-labelledby="mileageModalTitle">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 id="mileageModalTitle">모집 마일리지 보상 테이블</h3>
+        <button type="button" class="modal-close" data-close-modal="mileageModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">
+          픽업 획득 여부와 무관하게 총 모집 횟수만큼 누적됩니다. <strong>70 / 130 / 150 / 170 / 270 / 330 / 350 / 370회</strong> 구간에서는 <strong>보너스 10회 모집 티켓</strong>이 지급되며, 390회 달성 이후에는 20회마다 반복 특전이 지급됩니다.
+        </p>
+        <div class="mileage-table-grid" id="mileageTableGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 픽업/아카이브 대상 학생 직접 선택 모달 -->
+  <div class="modal-backdrop hidden" id="pickupPickerModal" role="dialog" aria-modal="true" aria-labelledby="pickupPickerTitle">
+    <div class="modal-box wide picker-modal-box">
+      <div class="modal-header">
+        <div class="picker-header-title-wrap">
+          <h3 id="pickupPickerTitle">픽업 대상 학생 직접 선택</h3>
+          <span class="picker-mode-chip" id="pickupPickerModeBadge">통상 ★3</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="pickupPickerModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body picker-modal-body">
+        <p class="modal-note" id="pickupPickerDesc">
+          원하는 학생을 선택하면 0.7% 확률의 픽업/대상 학생으로 즉시 설정됩니다.
+        </p>
+        <div class="picker-toolbar">
+          <input type="search" class="picker-search-input" id="pickupSearchInput" placeholder="학생 이름 또는 학원 검색 (예: 아코, 토키, 키사키, 미카...)" />
+          <span class="picker-count-pill" id="pickupPickerCount">0명</span>
+        </div>
+        <div class="picker-school-filters" id="pickupSchoolFilters"></div>
+        <div class="pickup-picker-grid" id="pickupPickerGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 아카이브 모집 티켓 획득 창 (계정 레벨 보상 60회 · 가이드 미션 140회 · 자유 지급) -->
+  <div class="modal-backdrop hidden" id="archiveTicketModal" role="dialog" aria-modal="true" aria-labelledby="archiveTicketModalTitle">
+    <div class="modal-box wide archive-ticket-modal-box">
+      <div class="ba-shop-topbar archive-shop-topbar">
+        <div class="ba-shop-topbar-left">
+          <div class="shop-balance-pill">
+            <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/b/b3/Item_Icon_RecruitTicket_SelectPickup_10.png" alt="10회 아카이브 티켓" />
+            <strong id="archModalOwned10">0장</strong>
+          </div>
+          <div class="shop-balance-pill">
+            <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/0/07/Item_Icon_RecruitTicket_SelectPickup_1.png" alt="1회 아카이브 티켓" />
+            <strong id="archModalOwned1">0장</strong>
+          </div>
+        </div>
+        <h3 class="shop-center-title" id="archiveTicketModalTitle">아카이브 모집 티켓 획득</h3>
+        <div class="ba-shop-topbar-right">
+          <button type="button" class="mini-link-btn" id="btnClaimAllArchiveRewards">전체 일괄 수령</button>
+          <button type="button" class="mini-link-btn" id="btnResetArchiveClaims" title="수령 미션 기록만 초기화">수령 리셋</button>
+          <button type="button" class="ba-shop-close" data-close-modal="archiveTicketModal" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="ba-shop-body archive-ticket-body">
+        <div class="archive-ticket-banner-strip">
+          <div>
+            <strong>아카이브 모집 전용 티켓 보급소</strong>
+            <p>인게임 계정 레벨 달성(총 60회) · 선생님 가이드 미션(총 140회) 보상 수령 및 자유 지급이 가능합니다.</p>
+          </div>
+          <button type="button" class="showcase-exchange-btn" id="btnGoToArchiveMode">아카이브 모집으로 이동 →</button>
+        </div>
+
+        <h4 class="archive-sec-title">1. 계정 레벨 달성 보상 <small>(최대 10회 아카이브 티켓 ×6장 = 60회)</small></h4>
+        <div class="archive-claims-grid" id="archiveLevelClaimsGrid"></div>
+
+        <h4 class="archive-sec-title">2. 선생님 가이드 미션 보상 <small>(최대 10회 아카이브 티켓 ×14장 = 140회)</small></h4>
+        <div class="archive-claims-grid" id="archiveGuideClaimsGrid"></div>
+
+        <h4 class="archive-sec-title">3. 아카이브 티켓 자유 지급 <small>(시뮬레이터 무제한 테스트용)</small></h4>
+        <div class="archive-quick-grant-row">
+          <button type="button" class="archive-grant-btn t1" data-grant-type="1" data-grant-qty="1">
+            <img src="https://static.wikitide.net/bluearchivewiki/0/07/Item_Icon_RecruitTicket_SelectPickup_1.png" alt="" />
+            <span>1회 티켓 +1</span>
+          </button>
+          <button type="button" class="archive-grant-btn t1" data-grant-type="1" data-grant-qty="10">
+            <img src="https://static.wikitide.net/bluearchivewiki/0/07/Item_Icon_RecruitTicket_SelectPickup_1.png" alt="" />
+            <span>1회 티켓 +10</span>
+          </button>
+          <button type="button" class="archive-grant-btn t10" data-grant-type="10" data-grant-qty="1">
+            <img src="https://static.wikitide.net/bluearchivewiki/b/b3/Item_Icon_RecruitTicket_SelectPickup_10.png" alt="" />
+            <span>10회 티켓 +1</span>
+          </button>
+          <button type="button" class="archive-grant-btn t10" data-grant-type="10" data-grant-qty="5">
+            <img src="https://static.wikitide.net/bluearchivewiki/b/b3/Item_Icon_RecruitTicket_SelectPickup_10.png" alt="" />
+            <span>10회 티켓 +5</span>
+          </button>
+          <button type="button" class="archive-grant-btn t10" data-grant-type="10" data-grant-qty="20">
+            <img src="https://static.wikitide.net/bluearchivewiki/b/b3/Item_Icon_RecruitTicket_SelectPickup_10.png" alt="" />
+            <span>10회 티켓 +20 (200pt분)</span>
+          </button>
+        </div>
+
+        <form class="custom-charge-row" id="customArchiveTicketForm">
+          <select id="customArchiveTicketType" aria-label="티켓 종류">
+            <option value="10">10회 아카이브 모집 티켓</option>
+            <option value="1">1회 아카이브 모집 티켓</option>
+          </select>
+          <input type="number" id="customArchiveTicketQty" min="1" max="9999" value="5" placeholder="수량 입력" aria-label="지급 수량" />
+          <button type="submit" class="custom-charge-btn archive-grant-submit">티켓 즉시 지급</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 학생 신비 해방(성작) & 엘리그마 상점 모달 -->
+  <div class="modal-backdrop hidden" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="upgradeModalTitle">
+    <div class="modal-box wide upgrade-modal-box">
+      <div class="ba-shop-topbar upgrade-shop-topbar">
+        <div class="ba-shop-topbar-left">
+          <div class="shop-balance-pill">
+            <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="엘리그마" />
+            <strong id="upgradeOwnedEligma">0개</strong>
+          </div>
+          <span class="shop-virtual-krw" id="upgradeEligmaHint">모집 중복 · 마일리지로 엘리그마 획득</span>
+        </div>
+        <h3 class="shop-center-title" id="upgradeModalTitle">신비 해방 (성작) &amp; 엘리그마 상점</h3>
+        <div class="ba-shop-topbar-right">
+          <button type="button" class="mini-link-btn" id="btnGrantTestEligma" title="테스트용 엘리그마 500개 지급">+500 엘리그마</button>
+          <button type="button" class="ba-shop-close" data-close-modal="upgradeModal" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="upgrade-modal-body">
+        <div class="upgrade-roster-col">
+          <div class="upgrade-roster-tools">
+            <input type="search" class="picker-search-input" id="upgradeSearchInput" placeholder="보유 학생 검색..." />
+            <div class="upgrade-filter-row" id="upgradeFilterRow">
+              <button type="button" class="picker-school-btn active" data-upgrade-filter="all">전체</button>
+              <button type="button" class="picker-school-btn" data-upgrade-filter="ready">해방 가능</button>
+              <button type="button" class="picker-school-btn" data-upgrade-filter="3star">★3+</button>
+              <button type="button" class="picker-school-btn" data-upgrade-filter="lowstar">★1~2</button>
+            </div>
+          </div>
+          <div class="upgrade-student-list" id="upgradeStudentList">
+            <div class="empty-side">아직 영입한 학생이 없습니다. 모집 후 성작할 수 있습니다!</div>
+          </div>
+        </div>
+
+        <div class="upgrade-detail-col" id="upgradeDetailCol">
+          <div class="empty-side">좌측에서 성작할 보유 학생을 선택해 주세요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 학생 레벨업 (활동 보고서) & 스킬 성장 (기술 노트 · BD · 크레딧) 모달 -->
+  <div class="modal-backdrop hidden" id="growthModal" role="dialog" aria-modal="true" aria-labelledby="growthModalTitle">
+    <div class="modal-box wide growth-modal-box">
+      <div class="ba-shop-topbar growth-shop-topbar">
+        <div class="ba-shop-topbar-left growth-bal-bar">
+          <div class="shop-balance-pill">
+            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" alt="활동 보고서 EXP" />
+            <strong id="growthExpOwned">0</strong>
+          </div>
+          <div class="shop-balance-pill">
+            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_skillbook_selection_3.webp" alt="기술 노트" />
+            <strong id="growthNotesOwned">0</strong>
+          </div>
+          <div class="shop-balance-pill">
+            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_exskillcd_selection_2.webp" alt="전술 교육 BD" />
+            <strong id="growthBdsOwned">0</strong>
+          </div>
+          <div class="shop-balance-pill">
+            <img class="cur-img" src="https://schaledb.com/images/item/icon/currency_icon_gold.webp" alt="크레딧" />
+            <strong id="growthCreditsOwned">0</strong>
+          </div>
+        </div>
+        <h3 class="shop-center-title" id="growthModalTitle">학생 레벨업 · 스킬 육성</h3>
+        <div class="ba-shop-topbar-right">
+          <button type="button" class="mini-link-btn" id="btnOpenGrowthShop" title="보고서·기술노트·BD 무제한 상점 열기">+ 재화 상점(무제한)</button>
+          <button type="button" class="ba-shop-close" data-close-modal="growthModal" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="upgrade-modal-body">
+        <div class="upgrade-roster-col">
+          <div class="upgrade-roster-tools">
+            <input type="search" class="picker-search-input" id="growthSearchInput" placeholder="육성할 보유 학생 검색..." />
+            <div class="upgrade-filter-row" id="growthFilterRow">
+              <button type="button" class="picker-school-btn active" data-growth-filter="all">전체</button>
+              <button type="button" class="picker-school-btn" data-growth-filter="notmax">Lv.1~89</button>
+              <button type="button" class="picker-school-btn" data-growth-filter="max">Lv.90</button>
+            </div>
+          </div>
+          <div class="upgrade-student-list" id="growthStudentList">
+            <div class="empty-side">보유 학생이 없습니다. 모집 후 레벨업할 수 있습니다!</div>
+          </div>
+        </div>
+
+        <div class="upgrade-detail-col" id="growthDetailCol">
+          <div class="empty-side">좌측에서 레벨업할 학생을 선택해 주세요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 웹페이지 공유 · 모바일 QR · 단일 HTML 내보내기 모달 -->
+  <div class="modal-backdrop hidden" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-box share-modal-box">
+      <div class="modal-header">
+        <h3 id="shareModalTitle">🔗 웹페이지 · 모집 결과 공유 및 모바일 접속</h3>
+        <button type="button" class="modal-close" data-close-modal="shareModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body share-modal-body">
+        <div class="share-summary-preview" id="shareSummaryPreview"></div>
+
+        <label class="share-field-label" for="shareUrlInput">내 모집 기록 포함 공유 링크</label>
+        <div class="share-url-row">
+          <input type="text" id="shareUrlInput" readonly aria-label="공유 링크" />
+          <button type="button" class="ba-btn btn-ten share-copy-btn" id="btnCopyShareLink">링크 복사</button>
+        </div>
+
+        <div class="share-action-grid">
+          <button type="button" class="share-action-btn native" id="btnNativeShare">📱 모바일 공유(카톡/디스코드)</button>
+          <button type="button" class="share-action-btn download" id="btnDownloadSingleHtml">💾 단일 HTML 파일 저장 (.html)</button>
+        </div>
+
+        <div class="share-qr-panel" id="shareQrPanel">
+          <img id="shareQrImg" src="" alt="모바일 접속 QR 코드" />
+          <div class="share-qr-meta">
+            <strong>스마트폰 카메라로 QR 스캔 접속</strong>
+            <p id="shareQrHint">같은 Wi-Fi의 로컬 서버 주소(http://IP:포트) 또는 배포된 웹 URL(https://...)로 접속 시 QR 코드가 즉시 생성됩니다.</p>
+          </div>
+        </div>
+
+        <div class="modal-note share-guide-note">
+          <strong>🌐 다른 사람에게 영구 웹 링크로 공유하는 가장 쉬운 방법 (10초):</strong><br />
+          1) 위 <strong>[💾 단일 HTML 파일 저장]</strong> 또는 폴더 내 <code>dy_project_all_in_one.html</code> 이름을 <code>index.html</code>로 바꿉니다.<br />
+          2) <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer">Netlify Drop (app.netlify.com/drop)</a> 또는 GitHub Pages에 올리면 무료 <code>https://...</code> 공유 링크가 즉시 발급됩니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
