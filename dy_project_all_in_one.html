@@ -3400,161 +3400,546 @@ html, body {
 }
 .archive-grant-submit { background: linear-gradient(135deg, #0d9488, #0284c7) !important; }
 
-/* 신비 해방 (성작) & 엘리그마 상점 모달 */
-.upgrade-modal-box { max-width: 960px; }
-.upgrade-shop-topbar { background: linear-gradient(135deg, #6b21a8, #9d174d); color: #ffffff; }
+/* =========================================================
+   블루 아카이브 인게임 학생 정보 (신비 해방 · 고유 무기 · 레벨 업) UI 재현
+   ========================================================= */
+.upgrade-modal-box { max-width: 1120px; width: min(1120px, 96vw); }
+.growth-modal-box { max-width: 1140px; width: min(1140px, 96vw); }
+
+.ba-ingame-window {
+  border: 2px solid #2b456d;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e9f2fb;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+}
+
+.ba-ingame-topbar {
+  background: linear-gradient(135deg, #1f3250 0%, #2b4469 65%, #32517d 100%);
+  color: #ffffff;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 3px solid #38bdf8;
+}
+
+.ba-ingame-top-left,
+.ba-ingame-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ba-ingame-back-btn,
+.ba-ingame-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.45);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+.ba-ingame-back-btn:hover,
+.ba-ingame-close-btn:hover { background: #38bdf8; color: #0f172a; transform: translateY(-1px); }
+
+.ba-ingame-title-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(186, 230, 253, 0.4);
+  border-radius: 7px;
+  transform: skewX(-10deg);
+}
+.ba-ingame-title-badge > * { transform: skewX(10deg); }
+.ba-ingame-title-badge h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+.ba-title-skew-mark {
+  width: 6px;
+  height: 18px;
+  border-radius: 2px;
+  background: #fde047;
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.6);
+}
+.ba-ingame-title-badge.growth .ba-title-skew-mark { background: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.7); }
+
+.ba-ingame-jump-btn {
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  background: rgba(14, 165, 233, 0.22);
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+.ba-ingame-jump-btn:hover { background: #0284c7; color: #ffffff; transform: translateY(-1px); }
+
+.growth-bal-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.ba-ingame-cur-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 3px 10px 3px 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.ba-ingame-cur-pill .cur-img { width: 18px; height: 18px; object-fit: contain; }
+.ba-ingame-cur-pill.eligma { border-color: rgba(244, 114, 182, 0.6); }
+
+.ba-ingame-action-pill {
+  border: 1.5px solid #fde047;
+  background: linear-gradient(135deg, #facc15, #eab308);
+  color: #1e293b;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transform: skewX(-8deg);
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+.ba-ingame-action-pill:hover { filter: brightness(1.06); transform: skewX(-8deg) translateY(-1px); }
+.ba-ingame-action-pill.shop {
+  border-color: #7dd3fc;
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+}
+
+.ba-ingame-stage {
+  background:
+    radial-gradient(circle at 75% 18%, rgba(56, 189, 248, 0.14), transparent 45%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 18px, rgba(224, 242, 254, 0.45) 18px 36px),
+    linear-gradient(180deg, #ebf4fc 0%, #dfeaf7 100%);
+}
 
 .upgrade-modal-body {
   display: grid;
-  grid-template-columns: 310px minmax(0, 1fr);
-  gap: 14px;
-  padding: 16px 18px;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
   overflow-y: auto;
-  max-height: calc(86vh - 64px);
+  max-height: calc(88vh - 60px);
 }
 
-.upgrade-roster-col {
+.ba-roster-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 9px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  border-right: 1.5px solid #e2e8f0;
-  padding-right: 12px;
+  gap: 7px;
+  box-shadow: 0 4px 14px rgba(30, 58, 138, 0.08);
 }
 
-.upgrade-roster-tools {
+.ba-roster-head {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 900;
+  color: #1e3a5f;
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid #e2e8f0;
 }
+.ba-roster-sub { font-size: 10px; font-weight: 800; color: #64748b; }
 
-.upgrade-filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
+.upgrade-roster-tools { display: flex; flex-direction: column; gap: 6px; }
+.upgrade-filter-row { display: flex; flex-wrap: wrap; gap: 4px; }
 
 .upgrade-student-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 440px;
+  gap: 5px;
+  max-height: 490px;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: 3px;
 }
 
 .upgrade-student-row {
-  border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1.5px solid #dce6f3;
+  border-radius: 9px;
   background: #ffffff;
-  padding: 7px 9px;
+  padding: 6px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   cursor: pointer;
   text-align: left;
   transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
 }
-
-.upgrade-student-row:hover { border-color: #a855f7; background: #faf5ff; }
+.upgrade-student-row:hover { border-color: #38bdf8; background: #f0f9ff; }
 .upgrade-student-row.active {
-  border-color: #ec4899;
-  background: linear-gradient(135deg, #fdf2f8, #f3e8ff);
-  box-shadow: 0 3px 10px rgba(236, 72, 153, 0.18);
+  border-color: #0284c7;
+  background: linear-gradient(135deg, #e0f2fe, #f8fafc);
+  box-shadow: inset 3px 0 0 #0284c7, 0 3px 10px rgba(2, 132, 199, 0.18);
 }
 
-.upgrade-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.upgrade-row-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-.upgrade-row-name { font-size: 12.5px; font-weight: 900; color: #0f172a; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.upgrade-row-stars { font-size: 11px; font-weight: 800; color: #f59e0b; }
+.upgrade-row-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.upgrade-row-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid #bae6fd;
+  background: #f1f5f9;
+}
+.upgrade-row-name { font-size: 12px; font-weight: 900; color: #0f172a; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upgrade-row-stars { font-size: 10.5px; font-weight: 800; color: #f59e0b; }
 .upgrade-row-stars .ue-stars { color: #0284c7; margin-left: 3px; }
 .upgrade-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
-.upgrade-row-eleph { font-size: 11px; font-weight: 800; color: #475569; }
+.upgrade-row-eleph { font-size: 10.5px; font-weight: 800; color: #475569; }
 .upgrade-ready-badge {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 900;
-  padding: 2px 6px;
+  padding: 1px 6px;
   border-radius: 999px;
-  background: #10b981;
+  background: #0284c7;
   color: #ffffff;
 }
 
-.upgrade-detail-col {
+.ba-ingame-detail-wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
 }
 
-.upgrade-hero-card {
+/* 2분할 인게임 스테이지: 좌(전신 일러스트 + 이름표) / 우(신비 해방 or 레벨업·스킬 컨트롤) */
+.ba-ingame-split {
   display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  background: linear-gradient(135deg, #faf5ff, #eff6ff);
-  border: 1.5px solid #e9d5ff;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.ba-char-stage-card {
+  position: relative;
   border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.upgrade-hero-portrait {
-  width: 110px;
-  height: 110px;
-  border-radius: 12px;
-  object-fit: cover;
-  background: #ffffff;
-  border: 2px solid #f9a8d4;
-}
-
-.upgrade-stars-track {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.stars-base { font-size: 17px; color: #f59e0b; letter-spacing: 1px; }
-.stars-ue { font-size: 14px; font-weight: 900; color: #0284c7; background: #e0f2fe; padding: 2px 8px; border-radius: 999px; }
-.upgrade-hero-title { margin: 0 0 4px; font-size: 20px; font-weight: 900; color: #0f172a; }
-.upgrade-hero-sub { font-size: 11.5px; font-weight: 700; color: #64748b; margin-bottom: 8px; }
-
-.upgrade-eleph-progress {
+  border: 1.5px solid #bfd6ef;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(56, 189, 248, 0.28), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #e1eefb 58%, #cde2f7 100%);
+  overflow: hidden;
+  min-height: 455px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-.eleph-progress-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #1e293b; }
-.eleph-bar-bg { height: 11px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
-.eleph-bar-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #ec4899); border-radius: 999px; transition: width 0.22s ease; }
-
-.eligma-shop-panel {
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 12px 14px;
+  justify-content: space-between;
+  box-shadow: 0 8px 22px rgba(30, 58, 138, 0.12);
 }
 
-.eligma-shop-head {
+.ba-char-stage-watermark {
+  position: absolute;
+  right: -14px;
+  top: 44px;
+  width: 118px;
+  height: 118px;
+  opacity: 0.14;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+.ba-char-stage-top {
+  position: relative;
+  z-index: 2;
+  padding: 10px 10px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ba-char-school-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(30, 48, 78, 0.88);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px 3px 6px;
+  border-radius: 6px;
+  transform: skewX(-8deg);
+}
+.ba-char-school-chip > * { transform: skewX(8deg); }
+.ba-char-school-chip img { width: 16px; height: 16px; object-fit: contain; }
+
+.ba-char-role-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #e11d48;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+.ba-char-role-pill.special { background: #0284c7; }
+
+.ba-char-portrait-stage {
+  position: relative;
+  flex: 1;
+  min-height: 270px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ba-char-full-portrait {
+  max-width: 118%;
+  max-height: 315px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.22));
+  transition: transform 0.25s ease;
+}
+
+.ba-weapon-float-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 96px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1.5px solid #38bdf8;
+  border-radius: 9px;
+  padding: 4px 6px;
+  text-align: center;
+  color: #e0f2fe;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+}
+.ba-weapon-float-badge img {
+  width: 100%;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+.ba-weapon-float-badge span {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #7dd3fc;
+}
+
+.ba-char-stage-footer {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(25, 42, 70, 0.92), #1b2c49);
+  color: #ffffff;
+  padding: 10px 12px;
+  border-top: 2px solid #38bdf8;
+}
+
+.ba-char-name-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
 }
-.eligma-shop-head h4 { margin: 0; font-size: 13.5px; font-weight: 900; color: #6b21a8; }
-.eligma-rate-pill { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #f3e8ff; color: #7e22ce; }
+.ba-char-name { margin: 0; font-size: 16px; font-weight: 900; color: #ffffff; letter-spacing: -0.02em; }
+.ba-char-lv-tag {
+  font-size: 12px;
+  font-weight: 900;
+  color: #fde047;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.ba-char-club { font-size: 11px; font-weight: 700; color: #bae6fd; margin: 2px 0 6px; }
+.ba-char-stars-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.stars-base { font-size: 15px; color: #facc15; letter-spacing: 1px; }
+.stars-ue {
+  font-size: 11px;
+  font-weight: 900;
+  color: #e0f2fe;
+  background: #0284c7;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
 
+.ba-char-quick-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ba-char-nav-btn {
+  flex: 1;
+  border: 1px solid rgba(186, 230, 253, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ba-char-nav-btn:hover { background: #38bdf8; color: #0f172a; }
+
+.ba-action-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* 블루 아카이브 스타일 헤더 바 & 카드 */
+.ba-panel-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid #cbd9ea;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.ba-panel-head {
+  background: linear-gradient(90deg, #273d5e 0%, #33517a 100%);
+  color: #ffffff;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ba-panel-head h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ba-panel-head-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.25);
+  color: #e0f2fe;
+}
+
+.ba-panel-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* 신비 해방 별 승급 트랜지션 */
+.ba-star-transition {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #f0f7ff, #f8fafc);
+  border: 1.5px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.ba-trans-box { text-align: center; }
+.ba-trans-label { font-size: 10.5px; font-weight: 800; color: #64748b; display: block; margin-bottom: 2px; }
+.ba-trans-stars { font-size: 15px; font-weight: 900; color: #f59e0b; }
+.ba-trans-stars.ue { color: #0284c7; }
+.ba-trans-arrow {
+  font-size: 18px;
+  font-weight: 900;
+  color: #0284c7;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+}
+
+.ba-milestone-chip {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  border-radius: 8px;
+  padding: 6px 10px;
+  text-align: center;
+}
+
+/* 스탯 상승 비교표 (현재 -> 상승 후 +Δ) */
+.ba-stat-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ba-stat-row-box {
+  background: #f8fbff;
+  border: 1px solid #dbe6f3;
+  border-radius: 8px;
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+}
+.ba-stat-name { font-weight: 800; color: #475569; }
+.ba-stat-vals { font-weight: 900; color: #0f172a; }
+.ba-stat-delta { color: #0284c7; font-size: 10.5px; margin-left: 4px; }
+
+/* 엘레프 게이지 */
+.ba-eleph-meter {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #dbe6f3;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.ba-eleph-icon-frame {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #e0f2fe, #fce7f3);
+  border: 1.5px solid #93c5fd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ba-eleph-icon-frame img { width: 38px; height: 38px; object-fit: contain; }
+.eleph-progress-head { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 800; color: #1e293b; margin-bottom: 4px; flex-wrap: wrap; }
+.eleph-bar-bg { height: 11px; border-radius: 999px; background: #dbeafe; overflow: hidden; }
+.eleph-bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #38bdf8, #a855f7); border-radius: 999px; transition: width 0.22s ease; }
+
+/* 신명의 카케라 상점 단계 + 슬라이더 */
 .eligma-tier-strip {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 5px;
-  margin-bottom: 10px;
 }
 .tier-box {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dbe6f3;
   border-radius: 7px;
-  padding: 4px 5px;
+  padding: 4px 4px;
   text-align: center;
   font-size: 10px;
   font-weight: 800;
@@ -3562,144 +3947,297 @@ html, body {
   background: #f8fafc;
 }
 .tier-box.active {
-  border-color: #a855f7;
-  background: #f3e8ff;
-  color: #6b21a8;
+  border-color: #0284c7;
+  background: #e0f2fe;
+  color: #0c4a6e;
+  box-shadow: inset 0 -2px 0 #0284c7;
 }
+
+.ba-eligma-slider-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 7px;
+  background: #f8fafc;
+  border: 1px solid #dbe6f3;
+  border-radius: 9px;
+  padding: 7px 9px;
+}
+.ba-step-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1.5px solid #93c5fd;
+  background: #ffffff;
+  color: #1e3a5f;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ba-step-btn:hover { background: #e0f2fe; }
+.ba-eligma-range { width: 100%; accent-color: #0284c7; cursor: pointer; }
+.ba-eligma-slider-buy {
+  border: 1.5px solid #1e3a5f;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #fde047, #facc15);
+  color: #1e293b;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ba-eligma-slider-buy:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .eligma-buy-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 7px;
+  gap: 6px;
 }
-
 .eligma-buy-btn {
-  border: 1.5px solid #d8b4fe;
-  border-radius: 10px;
-  background: #faf5ff;
-  padding: 8px 6px;
+  border: 1.5px solid #cbd9ea;
+  border-radius: 8px;
+  background: #f8fbff;
+  padding: 7px 5px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  color: #581c87;
+  color: #1e3a5f;
   transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
 }
-.eligma-buy-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #9333ea; background: #f3e8ff; }
+.eligma-buy-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #0284c7; background: #e0f2fe; }
 .eligma-buy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.eligma-buy-qty { font-size: 12px; font-weight: 900; text-align: center; }
-.eligma-buy-cost { font-size: 11px; font-weight: 800; color: #db2777; display: inline-flex; align-items: center; gap: 3px; }
-.eligma-buy-btn.fill-needed { border-color: #f472b6; background: #fdf2f8; }
-.eligma-buy-btn.fill-max { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+.eligma-buy-qty { font-size: 11.5px; font-weight: 900; text-align: center; }
+.eligma-buy-cost { font-size: 10.5px; font-weight: 800; color: #be185d; display: inline-flex; align-items: center; gap: 3px; }
+.eligma-buy-btn.fill-needed { border-color: #38bdf8; background: #e0f2fe; color: #0c4a6e; }
+.eligma-buy-btn.fill-max { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
 
+/* 블루 아카이브 시그니처 노란색 사선 CTA */
 .upgrade-unlock-actions {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1.25fr 0.95fr;
   gap: 8px;
 }
-
 .mystic-unlock-btn {
   width: 100%;
-  border: none;
-  border-radius: 12px;
-  padding: 13px 16px;
-  font-size: 14.5px;
+  border: 2px solid #2b456d;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 13.5px;
   font-weight: 900;
-  color: #ffffff;
-  background: linear-gradient(135deg, #f59e0b 0%, #ec4899 55%, #9333ea 100%);
-  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+  color: #172554;
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+  box-shadow: 0 5px 14px rgba(234, 179, 8, 0.32);
   cursor: pointer;
-  transition: transform 0.12s ease, filter 0.15s ease;
+  transform: skewX(-6deg);
+  transition: transform 0.12s ease, filter 0.14s ease;
 }
-.mystic-unlock-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+.mystic-unlock-btn:hover:not(:disabled) { transform: skewX(-6deg) translateY(-1px); filter: brightness(1.04); }
 .mystic-unlock-btn:disabled {
   background: #cbd5e1;
+  border-color: #94a3b8;
   color: #64748b;
   box-shadow: none;
   cursor: not-allowed;
 }
 .mystic-max-btn {
-  border: none;
-  border-radius: 12px;
-  padding: 13px 14px;
-  font-size: 13px;
+  border: 2px solid #0369a1;
+  border-radius: 9px;
+  padding: 11px 12px;
+  font-size: 12.5px;
   font-weight: 900;
   color: #ffffff;
-  background: linear-gradient(135deg, #0284c7, #7c3aed);
+  background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
   cursor: pointer;
+  transform: skewX(-6deg);
   white-space: nowrap;
 }
+.mystic-max-btn:hover:not(:disabled) { filter: brightness(1.06); }
 .mystic-max-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* 학생 레벨업 & 스킬 성장 모달 (#growthModal) */
-.growth-modal-box { max-width: 980px; }
-.growth-shop-topbar { background: linear-gradient(135deg, #b45309, #ea580c); color: #ffffff; }
-.growth-bal-bar { display: flex; flex-wrap: wrap; gap: 6px; }
-.growth-stat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.growth-stat-chip {
-  font-size: 11px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #1e293b;
+/* 학생 레벨 업 (활동 보고서 4종 + 실시간 레벨/EXP) */
+.ba-lv-progress-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
-
-.growth-level-panel,
-.growth-skills-panel {
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.growth-lv-btns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.ba-lv-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.ba-lv-num-badge {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1e3a5f;
+}
+.ba-lv-num-badge .preview-arrow { color: #0284c7; margin: 0 4px; }
+.ba-lv-num-badge .preview-target { color: #0284c7; }
+.ba-exp-bar-bg {
+  height: 12px;
+  border-radius: 999px;
+  background: #dbeafe;
+  border: 1px solid #bfdbfe;
+  overflow: hidden;
+  position: relative;
+}
+.ba-exp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  transition: width 0.2s ease;
 }
 
-.growth-action-btn {
-  border: 1.5px solid #fcd34d;
+.ba-reports-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.ba-report-card {
+  border: 1.5px solid #cbd5e1;
   border-radius: 10px;
-  background: #fffbeb;
-  padding: 8px 6px;
+  background: #ffffff;
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.14s ease;
+}
+.ba-report-card.tier-0 { border-top: 4px solid #94a3b8; }
+.ba-report-card.tier-1 { border-top: 4px solid #3b82f6; }
+.ba-report-card.tier-2 { border-top: 4px solid #f59e0b; }
+.ba-report-card.tier-3 { border-top: 4px solid #a855f7; background: linear-gradient(180deg, #faf5ff, #ffffff); }
+.ba-report-tap {
+  border: none;
+  background: transparent;
+  padding: 0;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  color: #92400e;
+  width: 100%;
+}
+.ba-report-tap:disabled { opacity: 0.45; cursor: not-allowed; }
+.ba-report-card img { width: 40px; height: 40px; object-fit: contain; }
+.ba-report-title { font-size: 10.5px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+.ba-report-exp { font-size: 10px; font-weight: 800; color: #0284c7; }
+.ba-report-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+.ba-rep-mini-btn {
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-size: 10px;
+  font-weight: 900;
+  border-radius: 5px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.ba-rep-mini-btn:hover:not(:disabled) { background: #e0f2fe; border-color: #38bdf8; }
+.ba-rep-mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ba-rep-queued { font-size: 10.5px; font-weight: 900; color: #7c3aed; min-width: 24px; }
+
+.ba-report-apply-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #f0f9ff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0c4a6e;
+}
+.ba-report-apply-btns { display: flex; align-items: center; gap: 6px; }
+.ba-rep-clear-btn {
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.ba-rep-confirm-btn {
+  border: 1.5px solid #1e3a5f;
+  background: linear-gradient(180deg, #fef08a, #facc15);
+  color: #172554;
+  font-size: 11.5px;
+  font-weight: 900;
+  border-radius: 7px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.ba-rep-confirm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.growth-lv-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.growth-action-btn {
+  border: 1.5px solid #93c5fd;
+  border-radius: 9px;
+  background: #f8fbff;
+  padding: 7px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #1e3a5f;
   transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
 }
-.growth-action-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #ea580c; background: #fef3c7; }
+.growth-action-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #0284c7; background: #e0f2fe; }
 .growth-action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.growth-action-btn strong { font-size: 12.5px; font-weight: 900; }
-.growth-action-btn span { font-size: 10.5px; font-weight: 700; color: #b45309; }
+.growth-action-btn strong { font-size: 12px; font-weight: 900; }
+.growth-action-btn span { font-size: 10px; font-weight: 700; color: #0369a1; }
 
 .growth-skills-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 8px;
+  gap: 7px;
 }
-
 .skill-upgrade-card {
-  border: 1.5px solid #dbeafe;
+  border: 1.5px solid #cbd9ea;
   border-radius: 10px;
   background: #f8fbff;
-  padding: 8px 10px;
+  padding: 8px 9px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+.skill-upgrade-card.slot-ex { border-left: 4px solid #e11d48; }
+.skill-upgrade-card.slot-normal { border-left: 4px solid #0284c7; }
+.skill-upgrade-card.slot-passive { border-left: 4px solid #10b981; }
+.skill-upgrade-card.slot-sub { border-left: 4px solid #f59e0b; }
+
 .skill-card-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 900; color: #1e3a5f; }
-.skill-lv-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
+.skill-lv-badge { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-weight: 900; }
 .skill-lv-badge.max { background: #dcfce7; color: #15803d; }
-.skill-cost-line { font-size: 10.5px; font-weight: 700; color: #475569; }
+.skill-cost-line {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
 .skill-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .skill-up-btn {
   border: 1px solid #38bdf8;
@@ -3716,17 +4254,18 @@ html, body {
 
 .growth-full-btn {
   width: 100%;
-  border: none;
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 14.5px;
+  border: 2px solid #2b456d;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 13.5px;
   font-weight: 900;
-  color: #ffffff;
-  background: linear-gradient(135deg, #ea580c, #d97706);
-  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.28);
+  color: #172554;
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+  box-shadow: 0 5px 14px rgba(234, 179, 8, 0.3);
   cursor: pointer;
+  transform: skewX(-4deg);
 }
-.growth-full-btn:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; }
+.growth-full-btn:disabled { background: #cbd5e1; border-color: #94a3b8; color: #64748b; box-shadow: none; cursor: not-allowed; }
 
 .summary-btn.share { background: #fdf2f8; color: #be185d; border: 1.5px solid #f9a8d4; }
 
@@ -3843,14 +4382,25 @@ html, body {
   .modal-backdrop { padding: 8px; }
   .modal-box { max-height: 92dvh; }
   .student-modal-body { grid-template-columns: 1fr; }
-  .upgrade-modal-body { grid-template-columns: 1fr; padding: 10px 12px; }
-  .upgrade-roster-col { border-right: none; padding-right: 0; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 10px; }
-  .upgrade-student-list { max-height: 175px; }
-  .upgrade-hero-card { grid-template-columns: 78px minmax(0, 1fr); gap: 10px; padding: 10px; }
-  .upgrade-hero-portrait { width: 78px; height: 78px; }
+  .upgrade-modal-box,
+  .growth-modal-box { width: 100%; max-width: 100%; }
+  .ba-ingame-topbar { padding: 8px 10px; gap: 6px; }
+  .upgrade-modal-body { grid-template-columns: 1fr; padding: 10px; }
+  .ba-ingame-split { grid-template-columns: 1fr; gap: 10px; }
+  .ba-char-stage-card { min-height: 290px; }
+  .ba-char-portrait-stage { min-height: 190px; }
+  .ba-char-full-portrait { max-height: 205px; }
+  .upgrade-roster-col { border-right: none; border-bottom: 1.5px solid #cbd5e1; }
+  .upgrade-student-list { max-height: 165px; }
+  .ba-reports-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ba-eligma-slider-row { grid-template-columns: auto 1fr auto; }
+  .ba-eligma-slider-buy { grid-column: 1 / -1; }
   .eligma-buy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .upgrade-unlock-actions { grid-template-columns: 1fr; }
   .growth-skills-grid { grid-template-columns: 1fr; }
+  .mystic-unlock-btn,
+  .mystic-max-btn,
+  .growth-full-btn { transform: none; }
   .share-action-grid { grid-template-columns: 1fr; }
   .share-qr-panel { flex-direction: column; text-align: center; }
   .sources-footer { padding: 0 10px; }
@@ -5114,28 +5664,41 @@ html, body {
     </div>
   </div>
 
-  <!-- 학생 신비 해방(성작) & 엘리그마 상점 모달 -->
+  <!-- 학생 신비 해방(성작) · 고유 무기 · 신명의 카케라 상점 모달 (인게임 학생창 UI 재현) -->
   <div class="modal-backdrop hidden" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="upgradeModalTitle">
-    <div class="modal-box wide upgrade-modal-box">
-      <div class="ba-shop-topbar upgrade-shop-topbar">
-        <div class="ba-shop-topbar-left">
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="엘리그마" />
+    <div class="modal-box wide upgrade-modal-box ba-ingame-window">
+      <div class="ba-ingame-topbar">
+        <div class="ba-ingame-top-left">
+          <button type="button" class="ba-ingame-back-btn" data-close-modal="upgradeModal" aria-label="뒤로 가기">◀</button>
+          <div class="ba-ingame-title-badge">
+            <span class="ba-title-skew-mark" aria-hidden="true"></span>
+            <h3 id="upgradeModalTitle">신비 해방 · 고유 무기</h3>
+          </div>
+          <button type="button" class="ba-ingame-jump-btn" id="btnJumpToGrowthFromUpgrade" title="학생 레벨업·스킬 창으로 이동">📈 레벨업/스킬 ↗</button>
+        </div>
+
+        <div class="ba-ingame-top-right">
+          <div class="ba-ingame-cur-pill">
+            <img class="cur-img" src="https://schaledb.com/images/item/icon/currency_icon_gold.webp" alt="크레딧" />
+            <strong id="upgradeOwnedCredits">0 C</strong>
+          </div>
+          <div class="ba-ingame-cur-pill eligma">
+            <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="신명의 카케라" />
             <strong id="upgradeOwnedEligma">0개</strong>
           </div>
-          <span class="shop-virtual-krw" id="upgradeEligmaHint">모집 중복 · 마일리지로 엘리그마 획득</span>
-        </div>
-        <h3 class="shop-center-title" id="upgradeModalTitle">신비 해방 (성작) &amp; 엘리그마 상점</h3>
-        <div class="ba-shop-topbar-right">
-          <button type="button" class="mini-link-btn" id="btnGrantTestEligma" title="테스트용 엘리그마 500개 지급">+500 엘리그마</button>
-          <button type="button" class="ba-shop-close" data-close-modal="upgradeModal" aria-label="닫기">✕</button>
+          <button type="button" class="ba-ingame-action-pill" id="btnGrantTestEligma" title="테스트용 신명의 카케라(엘리그마) 500개 지급">+500 카케라</button>
+          <button type="button" class="ba-ingame-close-btn" data-close-modal="upgradeModal" aria-label="닫기">✕</button>
         </div>
       </div>
 
-      <div class="upgrade-modal-body">
-        <div class="upgrade-roster-col">
+      <div class="ba-ingame-stage upgrade-modal-body">
+        <aside class="upgrade-roster-col ba-roster-panel">
+          <div class="ba-roster-head">
+            <span>보유 학생 명부</span>
+            <span class="ba-roster-sub" id="upgradeEligmaHint">중복 영입 · 카케라 교환</span>
+          </div>
           <div class="upgrade-roster-tools">
-            <input type="search" class="picker-search-input" id="upgradeSearchInput" placeholder="보유 학생 검색..." />
+            <input type="search" class="picker-search-input" id="upgradeSearchInput" placeholder="보유 학생 이름·학원 검색..." />
             <div class="upgrade-filter-row" id="upgradeFilterRow">
               <button type="button" class="picker-school-btn active" data-upgrade-filter="all">전체</button>
               <button type="button" class="picker-school-btn" data-upgrade-filter="ready">해방 가능</button>
@@ -5146,46 +5709,58 @@ html, body {
           <div class="upgrade-student-list" id="upgradeStudentList">
             <div class="empty-side">아직 영입한 학생이 없습니다. 모집 후 성작할 수 있습니다!</div>
           </div>
-        </div>
+        </aside>
 
-        <div class="upgrade-detail-col" id="upgradeDetailCol">
+        <section class="upgrade-detail-col ba-ingame-detail-wrap" id="upgradeDetailCol">
           <div class="empty-side">좌측에서 성작할 보유 학생을 선택해 주세요.</div>
-        </div>
+        </section>
       </div>
     </div>
   </div>
 
-  <!-- 학생 레벨업 (활동 보고서) & 스킬 성장 (기술 노트 · BD · 크레딧) 모달 -->
+  <!-- 학생 레벨업 (활동 보고서) & 스킬 성장 (기술 노트 · BD · 크레딧) 모달 (인게임 학생창 UI 재현) -->
   <div class="modal-backdrop hidden" id="growthModal" role="dialog" aria-modal="true" aria-labelledby="growthModalTitle">
-    <div class="modal-box wide growth-modal-box">
-      <div class="ba-shop-topbar growth-shop-topbar">
-        <div class="ba-shop-topbar-left growth-bal-bar">
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" alt="활동 보고서 EXP" />
-            <strong id="growthExpOwned">0</strong>
+    <div class="modal-box wide growth-modal-box ba-ingame-window">
+      <div class="ba-ingame-topbar">
+        <div class="ba-ingame-top-left">
+          <button type="button" class="ba-ingame-back-btn" data-close-modal="growthModal" aria-label="뒤로 가기">◀</button>
+          <div class="ba-ingame-title-badge growth">
+            <span class="ba-title-skew-mark" aria-hidden="true"></span>
+            <h3 id="growthModalTitle">학생 정보 · 레벨 업</h3>
           </div>
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_skillbook_selection_3.webp" alt="기술 노트" />
-            <strong id="growthNotesOwned">0</strong>
-          </div>
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_exskillcd_selection_2.webp" alt="전술 교육 BD" />
-            <strong id="growthBdsOwned">0</strong>
-          </div>
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://schaledb.com/images/item/icon/currency_icon_gold.webp" alt="크레딧" />
-            <strong id="growthCreditsOwned">0</strong>
-          </div>
+          <button type="button" class="ba-ingame-jump-btn" id="btnJumpToUpgradeFromGrowth" title="신비 해방(성작)·고유무기 창으로 이동">★ 신비 해방 ↗</button>
         </div>
-        <h3 class="shop-center-title" id="growthModalTitle">학생 레벨업 · 스킬 육성</h3>
-        <div class="ba-shop-topbar-right">
-          <button type="button" class="mini-link-btn" id="btnOpenGrowthShop" title="보고서·기술노트·BD 무제한 상점 열기">+ 재화 상점(무제한)</button>
-          <button type="button" class="ba-shop-close" data-close-modal="growthModal" aria-label="닫기">✕</button>
+
+        <div class="ba-ingame-top-right">
+          <div class="growth-bal-bar">
+            <div class="ba-ingame-cur-pill">
+              <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" alt="활동 보고서 EXP" />
+              <strong id="growthExpOwned">0</strong>
+            </div>
+            <div class="ba-ingame-cur-pill">
+              <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_skillbook_selection_3.webp" alt="기술 노트" />
+              <strong id="growthNotesOwned">0</strong>
+            </div>
+            <div class="ba-ingame-cur-pill">
+              <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_exskillcd_selection_2.webp" alt="전술 교육 BD" />
+              <strong id="growthBdsOwned">0</strong>
+            </div>
+            <div class="ba-ingame-cur-pill">
+              <img class="cur-img" src="https://schaledb.com/images/item/icon/currency_icon_gold.webp" alt="크레딧" />
+              <strong id="growthCreditsOwned">0</strong>
+            </div>
+          </div>
+          <button type="button" class="ba-ingame-action-pill shop" id="btnOpenGrowthShop" title="보고서·기술노트·BD 무제한 상점 열기">+ 재화 상점</button>
+          <button type="button" class="ba-ingame-close-btn" data-close-modal="growthModal" aria-label="닫기">✕</button>
         </div>
       </div>
 
-      <div class="upgrade-modal-body">
-        <div class="upgrade-roster-col">
+      <div class="ba-ingame-stage upgrade-modal-body">
+        <aside class="upgrade-roster-col ba-roster-panel">
+          <div class="ba-roster-head">
+            <span>육성 학생 선택</span>
+            <span class="ba-roster-sub">Lv.1 ~ Lv.90 · EX/일반</span>
+          </div>
           <div class="upgrade-roster-tools">
             <input type="search" class="picker-search-input" id="growthSearchInput" placeholder="육성할 보유 학생 검색..." />
             <div class="upgrade-filter-row" id="growthFilterRow">
@@ -5197,11 +5772,11 @@ html, body {
           <div class="upgrade-student-list" id="growthStudentList">
             <div class="empty-side">보유 학생이 없습니다. 모집 후 레벨업할 수 있습니다!</div>
           </div>
-        </div>
+        </aside>
 
-        <div class="upgrade-detail-col" id="growthDetailCol">
+        <section class="upgrade-detail-col ba-ingame-detail-wrap" id="growthDetailCol">
           <div class="empty-side">좌측에서 레벨업할 학생을 선택해 주세요.</div>
-        </div>
+        </section>
       </div>
     </div>
   </div>
@@ -6716,6 +7291,8 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     btnOpenGrowthModal: document.getElementById("btnOpenGrowthModal"),
     btnSidebarGrowthModal: document.getElementById("btnSidebarGrowthModal"),
     btnOpenGrowthForStudent: document.getElementById("btnOpenGrowthForStudent"),
+    btnJumpToUpgradeFromGrowth: document.getElementById("btnJumpToUpgradeFromGrowth"),
+    btnJumpToGrowthFromUpgrade: document.getElementById("btnJumpToGrowthFromUpgrade"),
     growthModal: document.getElementById("growthModal"),
     growthExpOwned: document.getElementById("growthExpOwned"),
     growthNotesOwned: document.getElementById("growthNotesOwned"),
@@ -6727,6 +7304,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     growthStudentList: document.getElementById("growthStudentList"),
     growthDetailCol: document.getElementById("growthDetailCol"),
     upgradeModal: document.getElementById("upgradeModal"),
+    upgradeOwnedCredits: document.getElementById("upgradeOwnedCredits"),
     upgradeOwnedEligma: document.getElementById("upgradeOwnedEligma"),
     upgradeSearchInput: document.getElementById("upgradeSearchInput"),
     upgradeFilterRow: document.getElementById("upgradeFilterRow"),
@@ -8915,9 +9493,31 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     els.btnArchiveExchange.addEventListener("click", handleArchiveExchange);
   }
 
-  // ---------------- 신비 해방(성작) & 엘리그마 상점 UI 컨트롤러 ----------------
+  // ---------------- 인게임 학생 정보(신비 해방 · 고유 무기 · 레벨 업 · 스킬) UI 컨트롤러 ----------------
   let upgradeSelectedName = null;
   let upgradeFilter = "all";
+  let eligmaSliderQty = 10;
+
+  let growthSelectedName = null;
+  let growthFilter = "all";
+  let queuedReports = [0, 0, 0, 0];
+
+  const REPORT_TIERS = [
+    { idx: 0, label: "초급 활동 보고서", exp: 50, icon: "https://schaledb.com/images/item/icon/item_icon_expitem_0.webp" },
+    { idx: 1, label: "일반 활동 보고서", exp: 500, icon: "https://schaledb.com/images/item/icon/item_icon_expitem_1.webp" },
+    { idx: 2, label: "상급 활동 보고서", exp: 2000, icon: "https://schaledb.com/images/item/icon/item_icon_expitem_2.webp" },
+    { idx: 3, label: "최상급 활동 보고서", exp: 10000, icon: "https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" },
+  ];
+
+  const MYSTIC_MILESTONE_NOTES = {
+    1: "★2 해방 시 기본 능력치 대폭 상승",
+    2: "★3 해방 시 서브 스킬 및 메모리얼 로비 개방!",
+    3: "★4 해방 시 기본 전투 스탯 추가 강화",
+    4: "★5 달성 시 학생 전용 '고유 무기 ★1' 해방!",
+    5: "전무 ★2 한계 해방 시 '강화 스킬+' 추가 개방!",
+    6: "전무 ★3 한계 해방 시 지형 전투력 SS 등급 개방!",
+    7: "전무 ★4 최종 한계 해방 (MAX) 도달!",
+  };
 
   function getOwnedStudentEntries() {
     const ownedMap = state.ownedStudents || {};
@@ -8926,18 +9526,24 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     for (const name of names) {
       if (state.ownedNames && !state.ownedNames[name]) continue;
       const meta = ownedMap[name] || STUDENT_BY_NAME[name];
+      const rich = STUDENT_BY_NAME[name] || meta;
       if (!meta || !meta.schaleId) continue;
       const level = (state.studentStars && state.studentStars[name]) || meta.baseStar || 3;
       const elephs = (state.studentElephs && state.studentElephs[name]) || 0;
       const bought = (state.eligmaShopBought && state.eligmaShopBought[name]) || 0;
       const req = MYSTIC_UNLOCK_REQUIREMENTS[level];
       const canUnlock = Boolean(req && elephs >= req.costEleph);
+      const dev = devNameFromVoice((rich && rich.voice) || (meta && meta.voice) || "");
       list.push({
         name,
         schaleId: meta.schaleId,
         baseStar: meta.baseStar || 3,
-        schoolName: meta.schoolName || "S.C.H.A.L.E",
-        club: meta.club || "-",
+        schoolCode: (rich && rich.schoolCode) || meta.schoolCode || "ETC",
+        schoolName: (rich && rich.schoolName) || meta.schoolName || "S.C.H.A.L.E",
+        club: (rich && rich.club) || meta.club || "-",
+        squad: (rich && rich.squad) || meta.squad || "STRIKER",
+        weapon: (rich && rich.weapon) || meta.weapon || "-",
+        elephIcon: (rich && rich.elephIcon) || meta.elephIcon || (dev ? `item_icon_secretstone_${dev}` : ""),
         level,
         elephs,
         bought,
@@ -8949,12 +9555,98 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     return list;
   }
 
+  function estimateStudentCombatStats(starLevel, g) {
+    const lv = Math.max(1, Number((g && g.level) || 1));
+    const ex = Math.max(1, Number((g && g.ex) || 1));
+    const normal = Math.max(1, Number((g && g.normal) || 1));
+    const passive = Math.max(1, Number((g && g.passive) || 1));
+    const sub = Math.max(1, Number((g && g.sub) || 1));
+    const starMult = 1 + (Math.max(1, starLevel) - 1) * 0.11;
+    const skillMult = 1 + (ex + normal + passive + sub - 4) * 0.015;
+    const hp = Math.round((7800 + lv * 480) * starMult);
+    const atk = Math.round((850 + lv * 56) * starMult * skillMult);
+    const def = Math.round((110 + lv * 6.5) * starMult);
+    const heal = Math.round((1400 + lv * 72) * starMult);
+    const cp = Math.round(atk * 2.4 + hp * 0.22 + def * 3.1 + heal * 1.1);
+    return { hp, atk, def, heal, cp };
+  }
+
   function renderUpgradeStarsHtml(level) {
     const baseDisplay = Math.min(5, level);
     const ueDisplay = Math.max(0, level - 5);
     const baseStars = "★".repeat(baseDisplay) + "☆".repeat(Math.max(0, 5 - baseDisplay));
     const ueBadge = ueDisplay > 0 ? `<span class="stars-ue">전용무기 ${"★".repeat(ueDisplay)}</span>` : "";
     return `<span class="stars-base">${baseStars}</span>${ueBadge}`;
+  }
+
+  function renderStatCompareGridHtml(beforeStats, afterStats) {
+    const rows = [
+      { label: "최대 체력", key: "hp" },
+      { label: "공격력", key: "atk" },
+      { label: "방어력", key: "def" },
+      { label: "치유력", key: "heal" },
+    ];
+    return `
+      <div class="ba-stat-compare-grid">
+        ${rows
+          .map((r) => {
+            const b = beforeStats[r.key];
+            const a = afterStats ? afterStats[r.key] : b;
+            const diff = a - b;
+            const diffSpan = diff > 0 ? `<span class="ba-stat-delta">(+${diff.toLocaleString("ko-KR")})</span>` : "";
+            return `
+              <div class="ba-stat-row-box">
+                <span class="ba-stat-name">${r.label}</span>
+                <span class="ba-stat-vals">${a.toLocaleString("ko-KR")}${diffSpan}</span>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderIngameCharStageHtml(active, g, entries) {
+    const isSpecial = String(active.squad || "").toUpperCase() === "SPECIAL";
+    const weaponBadge = active.level >= 5
+      ? `<div class="ba-weapon-float-badge">
+          <img src="https://schaledb.com/images/weapon/${active.schaleId}.webp" onerror="this.onerror=null;this.src='${collectionUrl(active.schaleId)}';" alt="${escapeHtml(active.name)} 고유 무기" />
+          <span>고유 무기 ★${active.level - 4}</span>
+        </div>`
+      : "";
+    const clubText = active.club && active.club !== "-" && active.club !== "없음" ? ` · ${active.club}` : "";
+    const multiDisabled = entries.length <= 1 ? "disabled" : "";
+    return `
+      <div class="ba-char-stage-card">
+        <img class="ba-char-stage-watermark" src="${schoolIconUrl(active.schoolCode)}" onerror="this.onerror=null;this.src='https://schaledb.com/images/schoolicon/ETC.png';" alt="" />
+        <div class="ba-char-stage-top">
+          <span class="ba-char-school-chip">
+            <img src="${schoolIconUrl(active.schoolCode)}" onerror="this.onerror=null;this.src='https://schaledb.com/images/schoolicon/ETC.png';" alt="" />
+            <span>${escapeHtml(active.schoolName)}</span>
+          </span>
+          <span class="ba-char-role-pill ${isSpecial ? "special" : ""}">${escapeHtml(active.squad || "STRIKER")} · ${escapeHtml(active.weapon || "-")}</span>
+        </div>
+        <div class="ba-char-portrait-stage">
+          <img class="ba-char-full-portrait" src="${portraitUrl(active.schaleId)}" onerror="this.onerror=null;this.src='${collectionUrl(active.schaleId)}';" alt="${escapeHtml(active.name)}" />
+          ${weaponBadge}
+        </div>
+        <div class="ba-char-stage-footer">
+          <div class="ba-char-name-row">
+            <h4 class="ba-char-name">${escapeHtml(active.name)}</h4>
+            <span class="ba-char-lv-tag">Lv.${g.level} / 90</span>
+          </div>
+          <div class="ba-char-club">${escapeHtml(active.schoolName)}${escapeHtml(clubText)}</div>
+          <div class="ba-char-stars-line">
+            <div>${renderUpgradeStarsHtml(active.level)}</div>
+            <button type="button" class="ba-char-nav-btn" style="flex:0 0 auto;padding:3px 9px;" data-play-voice="true" title="학생 보이스 재생">🔊 대사</button>
+          </div>
+          <div class="ba-char-quick-nav">
+            <button type="button" class="ba-char-nav-btn" data-char-nav="-1" ${multiDisabled}>◀ 이전 학생</button>
+            <button type="button" class="ba-char-nav-btn" data-char-nav="1" ${multiDisabled}>다음 학생 ▶</button>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function renderUpgradeDetailPane(entries) {
@@ -8969,12 +9661,17 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       upgradeSelectedName = active.name;
     }
 
+    const g = getStudentGrowth(state, active.name);
     const req = active.req;
     const isMax = active.level >= MAX_UPGRADE_LEVEL || !req;
+    const isUniqueWeaponPhase = active.level >= 5;
     const needed = req ? Math.max(0, req.costEleph - active.elephs) : 0;
     const pct = isMax ? 100 : Math.min(100, (active.elephs / req.costEleph) * 100);
     const curUnitPrice = getEligmaUnitPrice(active.bought);
     const nextTierRemaining = curUnitPrice >= MAX_ELIGMA_UNIT_PRICE ? 0 : (Math.floor(active.bought / ELIGMA_TIER_SIZE + 1) * ELIGMA_TIER_SIZE) - active.bought;
+
+    const beforeStats = estimateStudentCombatStats(active.level, g);
+    const afterStats = isMax ? beforeStats : estimateStudentCombatStats(active.level + 1, g);
 
     const cost1 = calcEligmaPurchaseCost(active.bought, 1);
     const cost5 = calcEligmaPurchaseCost(active.bought, 5);
@@ -8984,6 +9681,9 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     const costFillMax = neededToMax > 0 ? calcEligmaPurchaseCost(active.bought, neededToMax) : 0;
     const eligmaOwned = state.eligma || 0;
 
+    eligmaSliderQty = Math.max(1, Math.min(200, Number(eligmaSliderQty) || 10));
+    const sliderCost = calcEligmaPurchaseCost(active.bought, eligmaSliderQty);
+
     const tiers = [
       { idx: 1, label: "1~20개", price: "1개" },
       { idx: 2, label: "21~40개", price: "2개" },
@@ -8991,71 +9691,113 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       { idx: 4, label: "61~80개", price: "4개" },
       { idx: 5, label: "81개~", price: "5개" },
     ];
-
     const tierHtml = tiers
       .map((t) => `<div class="tier-box ${curUnitPrice === t.idx ? "active" : ""}"><div>${t.label}</div><strong>카케라 ${t.price}</strong></div>`)
       .join("");
 
+    const curStarDisp = active.level <= 5 ? `★${active.level}` : `★5 · 전무 ★${active.level - 4}`;
+    const nextStarDisp = isMax ? "MAX 달성" : req.nextLabel;
+    const milestoneText = isMax
+      ? "✨ 고유 무기 ★4 최종 한계 해방(MAX)에 도달했습니다!"
+      : MYSTIC_MILESTONE_NOTES[active.level] || `다음 단계 (${req.nextLabel}) 해방 시 능력치 상승`;
+
     els.upgradeDetailCol.innerHTML = `
-      <div class="upgrade-hero-card">
-        <img class="upgrade-hero-portrait" src="${collectionUrl(active.schaleId)}" alt="${escapeHtml(active.name)}" />
-        <div>
-          <div class="upgrade-stars-track">${renderUpgradeStarsHtml(active.level)}</div>
-          <h4 class="upgrade-hero-title">${escapeHtml(active.name)}</h4>
-          <div class="upgrade-hero-sub">${escapeHtml(active.schoolName)}${active.club && active.club !== "-" && active.club !== "없음" ? ` · ${escapeHtml(active.club)}` : ""}</div>
-          <div class="upgrade-eleph-progress">
-            <div class="eleph-progress-head">
-              <span>보유 엘레프: <strong>${active.elephs.toLocaleString("ko-KR")}개</strong></span>
-              <span>${isMax ? "최고 성급 달성 (전무★4 MAX)" : `다음 (${req.nextLabel}) 필요: ${req.costEleph}개 · 전무★4까지 총 ${calcElephNeededToMax(active.level, 0)}개`}</span>
+      <div class="ba-ingame-split">
+        ${renderIngameCharStageHtml(active, g, entries)}
+        <div class="ba-action-column">
+          <div class="ba-panel-card">
+            <div class="ba-panel-head">
+              <h4>${isUniqueWeaponPhase ? "🔫 고유 무기 · 한계 해방" : "✨ 신비 해방 (성급 상승)"}</h4>
+              <span class="ba-panel-head-tag">${isMax ? "전무 ★4 MAX" : `전무 ★4까지 총 ${calcElephNeededToMax(active.level, 0)} 엘레프`}</span>
             </div>
-            <div class="eleph-bar-bg"><div class="eleph-bar-fill" style="width:${pct}%"></div></div>
+            <div class="ba-panel-body">
+              <div class="ba-star-transition">
+                <div class="ba-trans-box">
+                  <span class="ba-trans-label">현재 등급</span>
+                  <span class="ba-trans-stars ${isUniqueWeaponPhase ? "ue" : ""}">${curStarDisp}</span>
+                </div>
+                <span class="ba-trans-arrow">▶▶</span>
+                <div class="ba-trans-box">
+                  <span class="ba-trans-label">${isMax ? "최종 단계" : "해방 후"}</span>
+                  <span class="ba-trans-stars ${active.level >= 4 ? "ue" : ""}">${nextStarDisp}</span>
+                </div>
+              </div>
+
+              <div class="ba-milestone-chip">${milestoneText}</div>
+              ${renderStatCompareGridHtml(beforeStats, afterStats)}
+
+              <div class="ba-eleph-meter">
+                <div class="ba-eleph-icon-frame">
+                  <img src="${elephItemUrl(active.elephIcon)}" onerror="this.onerror=null;this.src='${ELEPH_ICON_URL}';" alt="${escapeHtml(active.name)} 엘레프" />
+                </div>
+                <div>
+                  <div class="eleph-progress-head">
+                    <span>보유 엘레프: <strong>${active.elephs.toLocaleString("ko-KR")}개</strong></span>
+                    <span>${isMax ? "필요 엘레프 없음 (MAX)" : `필요: ${req.costEleph}개${needed > 0 ? ` (${needed}개 부족)` : " (해방 가능!)"}`}</span>
+                  </div>
+                  <div class="eleph-bar-bg"><div class="eleph-bar-fill" style="width:${pct}%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ba-panel-card">
+            <div class="ba-panel-head">
+              <h4>💎 신명의 카케라(엘리그마) 상점 — 엘레프 교환</h4>
+              <span class="ba-panel-head-tag">단가 ${curUnitPrice}카케라 (누적 ${active.bought}개${nextTierRemaining > 0 ? ` · 다음단계까지 ${nextTierRemaining}개` : " · 최대단계"})</span>
+            </div>
+            <div class="ba-panel-body">
+              <div class="eligma-tier-strip">${tierHtml}</div>
+
+              <div class="ba-eligma-slider-row">
+                <button type="button" class="ba-step-btn" id="btnEligmaStepMinus" title="수량 -1">−</button>
+                <input type="range" class="ba-eligma-range" id="eligmaSliderRange" min="1" max="200" value="${eligmaSliderQty}" aria-label="교환할 엘레프 수량" />
+                <button type="button" class="ba-step-btn" id="btnEligmaStepPlus" title="수량 +1">+</button>
+                <button type="button" class="ba-eligma-slider-buy" id="btnBuyEligmaSlider" ${eligmaOwned < sliderCost ? "disabled" : ""}>
+                  +${eligmaSliderQty}개 교환 (💎 ${sliderCost})
+                </button>
+              </div>
+
+              <div class="eligma-buy-grid">
+                <button type="button" class="eligma-buy-btn" data-buy-qty="1" ${eligmaOwned < cost1 ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">엘레프 +1</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost1}</span>
+                </button>
+                <button type="button" class="eligma-buy-btn" data-buy-qty="5" ${eligmaOwned < cost5 ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">엘레프 +5</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost5}</span>
+                </button>
+                <button type="button" class="eligma-buy-btn" data-buy-qty="20" ${eligmaOwned < cost20 ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">엘레프 +20</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost20}</span>
+                </button>
+                <button type="button" class="eligma-buy-btn fill-needed" data-buy-qty="${needed}" ${(needed <= 0 || eligmaOwned < costFill) ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">${needed > 0 ? `다음성작 +${needed}` : "충족"}</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${needed > 0 ? costFill : 0}</span>
+                </button>
+                <button type="button" class="eligma-buy-btn fill-max" data-buy-qty="${neededToMax}" ${(neededToMax <= 0 || eligmaOwned < costFillMax) ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">${neededToMax > 0 ? `전무4★분 +${neededToMax}` : "전무4★충족"}</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${neededToMax > 0 ? costFillMax : 0}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="upgrade-unlock-actions">
+            <button type="button" class="mystic-unlock-btn" id="btnPerformMysticUnlock" ${(isMax || active.elephs < req.costEleph) ? "disabled" : ""}>
+              ${
+                isMax
+                  ? "✨ 최고 단계 달성 (★5 · 전무 ★4 MAX)"
+                  : active.elephs >= req.costEleph
+                  ? `✨ ${isUniqueWeaponPhase ? "고유 무기 해방" : "신비 해방"}: ${formatUpgradeLevelLabel(active.level)} → ${req.nextLabel}`
+                  : `엘레프 ${needed}개 부족 (${formatUpgradeLevelLabel(active.level)} → ${req.nextLabel})`
+              }
+            </button>
+            <button type="button" class="mystic-max-btn" id="btnUnlockStudentMax" ${(isMax || active.elephs < req.costEleph) ? "disabled" : ""}>
+              ⚡ 전무4★ MAX 일괄 성작
+            </button>
           </div>
         </div>
-      </div>
-
-      <div class="eligma-shop-panel">
-        <div class="eligma-shop-head">
-          <h4>신명의 카케라(엘리그마) 상점 — 전용 엘레프 교환</h4>
-          <span class="eligma-rate-pill">현재 단가: ${curUnitPrice}카케라/개 (누적 구매 ${active.bought}개${nextTierRemaining > 0 ? ` · 다음 단계까지 ${nextTierRemaining}개` : " · 최대 단계"})</span>
-        </div>
-        <div class="eligma-tier-strip">${tierHtml}</div>
-        <div class="eligma-buy-grid">
-          <button type="button" class="eligma-buy-btn" data-buy-qty="1" ${eligmaOwned < cost1 ? "disabled" : ""}>
-            <span class="eligma-buy-qty">엘레프 +1</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost1}</span>
-          </button>
-          <button type="button" class="eligma-buy-btn" data-buy-qty="5" ${eligmaOwned < cost5 ? "disabled" : ""}>
-            <span class="eligma-buy-qty">엘레프 +5</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost5}</span>
-          </button>
-          <button type="button" class="eligma-buy-btn" data-buy-qty="20" ${eligmaOwned < cost20 ? "disabled" : ""}>
-            <span class="eligma-buy-qty">엘레프 +20</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost20}</span>
-          </button>
-          <button type="button" class="eligma-buy-btn fill-needed" data-buy-qty="${needed}" ${(needed <= 0 || eligmaOwned < costFill) ? "disabled" : ""}>
-            <span class="eligma-buy-qty">${needed > 0 ? `다음성작 +${needed}` : "충족"}</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${needed > 0 ? costFill : 0}</span>
-          </button>
-          <button type="button" class="eligma-buy-btn fill-max" data-buy-qty="${neededToMax}" ${(neededToMax <= 0 || eligmaOwned < costFillMax) ? "disabled" : ""}>
-            <span class="eligma-buy-qty">${neededToMax > 0 ? `전무4★분 +${neededToMax}` : "전무4★충족"}</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${neededToMax > 0 ? costFillMax : 0}</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="upgrade-unlock-actions">
-        <button type="button" class="mystic-unlock-btn" id="btnPerformMysticUnlock" ${(isMax || active.elephs < req.costEleph) ? "disabled" : ""}>
-          ${
-            isMax
-              ? "✨ 최고 단계 달성 (★5 · 전무 ★4 MAX)"
-              : active.elephs >= req.costEleph
-              ? `✨ 신비 해방 실행: ${formatUpgradeLevelLabel(active.level)} → ${req.nextLabel} (엘레프 ${req.costEleph}개 소모)`
-              : `엘레프 ${needed}개 부족 (${formatUpgradeLevelLabel(active.level)} → ${req.nextLabel})`
-          }
-        </button>
-        <button type="button" class="mystic-max-btn" id="btnUnlockStudentMax" ${(isMax || active.elephs < req.costEleph) ? "disabled" : ""}>
-          ⚡ 전무4★ MAX 일괄 성작
-        </button>
       </div>
     `;
   }
@@ -9064,6 +9806,9 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     if (!els.upgradeModal) return;
     if (els.upgradeOwnedEligma) {
       els.upgradeOwnedEligma.textContent = `${(state.eligma || 0).toLocaleString("ko-KR")}개`;
+    }
+    if (els.upgradeOwnedCredits) {
+      els.upgradeOwnedCredits.textContent = `${(state.credits || 0).toLocaleString("ko-KR")} C`;
     }
     const allEntries = getOwnedStudentEntries();
     const query = (els.upgradeSearchInput ? els.upgradeSearchInput.value : "").trim().toLowerCase();
@@ -9090,7 +9835,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
             return `
               <button type="button" class="upgrade-student-row ${upgradeSelectedName === e.name ? "active" : ""}" data-upgrade-name="${escapeHtml(e.name)}">
                 <span class="upgrade-row-left">
-                  <img class="upgrade-row-thumb" src="${collectionUrl(e.schaleId)}" alt="${escapeHtml(e.name)}" loading="lazy" />
+                  <img class="upgrade-row-thumb" src="${collectionUrl(e.schaleId)}" alt="${escapeHtml(e.name)}" />
                   <span>
                     <span class="upgrade-row-name">${escapeHtml(e.name)}</span>
                     <span class="upgrade-row-stars">${"★".repeat(baseS)}${ueSpan}</span>
@@ -9120,6 +9865,20 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     }
   }
 
+  function stepSelectedStudent(entries, currentName, delta) {
+    if (!entries || entries.length <= 1) return currentName;
+    const idx = Math.max(0, entries.findIndex((e) => e.name === currentName));
+    const nextIdx = (idx + delta + entries.length) % entries.length;
+    return entries[nextIdx].name;
+  }
+
+  function playSelectedStudentVoice(studentName) {
+    const meta = (state.ownedStudents && state.ownedStudents[studentName]) || STUDENT_BY_NAME[studentName];
+    if (meta) {
+      BaSoundEngine.playStudentVoice(meta, state.voiceLang || "kr");
+    }
+  }
+
   if (els.btnOpenUpgradeModal) {
     els.btnOpenUpgradeModal.addEventListener("click", () => {
       BaSoundEngine.playUiClick();
@@ -9140,6 +9899,13 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
         BaSoundEngine.stopStudentVoice();
         openUpgradeModal(currentModalStudent.name.replace(/\s*\[[^\]]+\]$/, ""));
       }
+    });
+  }
+  if (els.btnJumpToGrowthFromUpgrade) {
+    els.btnJumpToGrowthFromUpgrade.addEventListener("click", () => {
+      BaSoundEngine.playUiClick();
+      if (els.upgradeModal) els.upgradeModal.classList.add("hidden");
+      openGrowthModal(upgradeSelectedName);
     });
   }
   if (els.upgradeSearchInput) {
@@ -9166,7 +9932,56 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     });
   }
   if (els.upgradeDetailCol) {
+    els.upgradeDetailCol.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "eligmaSliderRange") {
+        eligmaSliderQty = Math.max(1, Math.min(200, Number(e.target.value) || 1));
+        const active = getOwnedStudentEntries().find((x) => x.name === upgradeSelectedName);
+        const btn = document.getElementById("btnBuyEligmaSlider");
+        if (active && btn) {
+          const cost = calcEligmaPurchaseCost(active.bought, eligmaSliderQty);
+          btn.textContent = `+${eligmaSliderQty}개 교환 (💎 ${cost})`;
+          btn.disabled = (state.eligma || 0) < cost;
+        }
+      }
+    });
+
     els.upgradeDetailCol.addEventListener("click", (e) => {
+      const navBtn = e.target.closest("[data-char-nav]");
+      if (navBtn && upgradeSelectedName) {
+        BaSoundEngine.playUiClick();
+        upgradeSelectedName = stepSelectedStudent(getOwnedStudentEntries(), upgradeSelectedName, Number(navBtn.dataset.charNav));
+        renderUpgradeModal();
+        return;
+      }
+      if (e.target.closest("[data-play-voice]") && upgradeSelectedName) {
+        playSelectedStudentVoice(upgradeSelectedName);
+        return;
+      }
+      if (e.target.closest("#btnEligmaStepMinus")) {
+        eligmaSliderQty = Math.max(1, eligmaSliderQty - 1);
+        renderUpgradeModal();
+        return;
+      }
+      if (e.target.closest("#btnEligmaStepPlus")) {
+        eligmaSliderQty = Math.min(200, eligmaSliderQty + 1);
+        renderUpgradeModal();
+        return;
+      }
+      if (e.target.closest("#btnBuyEligmaSlider") && upgradeSelectedName) {
+        const res = buyElephWithEligma(state, upgradeSelectedName, eligmaSliderQty);
+        if (res.error === "insufficient_eligma") {
+          showToast("엘리그마 부족", `필요 엘리그마 ${res.required}개 (보유 ${res.owned}개)`, "gold");
+          return;
+        }
+        if (!res.error) {
+          BaSoundEngine.playPyroxeneCharge();
+          saveState();
+          renderAll();
+          renderUpgradeModal();
+          showToast("엘레프 구매 완료", `${res.studentName} 엘레프 +${res.qty}개 (카케라 -${res.cost}개)`, "blue");
+        }
+        return;
+      }
       const buyBtn = e.target.closest(".eligma-buy-btn[data-buy-qty]");
       if (buyBtn && upgradeSelectedName) {
         const qty = Number(buyBtn.dataset.buyQty);
@@ -9226,8 +10041,9 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
   }
 
   // ---------------- 학생 레벨업 & 스킬 성장 모달 (#growthModal) ----------------
-  let growthSelectedName = null;
-  let growthFilter = "all";
+  function getQueuedExpTotal() {
+    return REPORT_TIERS.reduce((sum, t, idx) => sum + t.exp * (queuedReports[idx] || 0), 0);
+  }
 
   function renderGrowthDetailPane(entries) {
     if (!els.growthDetailCol) return;
@@ -9239,10 +10055,19 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     if (!active) {
       active = entries[0];
       growthSelectedName = active.name;
+      queuedReports = [0, 0, 0, 0];
     }
 
     const g = getStudentGrowth(state, active.name);
     const isLvMax = g.level >= MAX_STUDENT_LEVEL;
+    const queuedExp = Math.min(state.reportExp || 0, getQueuedExpTotal());
+    const maxReachableGain = MAX_STUDENT_LEVEL - g.level;
+    const previewGainLv = isLvMax ? 0 : Math.min(maxReachableGain, Math.floor(queuedExp / 2500));
+    const previewTargetLv = g.level + previewGainLv;
+    const previewModExp = isLvMax ? 0 : queuedExp % 2500;
+    const previewPct = isLvMax ? 100 : previewTargetLv >= MAX_STUDENT_LEVEL ? 100 : Math.min(100, Math.round((previewModExp / 2500) * 100));
+    const queuedLvCost = calcLevelUpCost(g.level, previewTargetLv);
+
     const lvCost1 = calcLevelUpCost(g.level, g.level + 1);
     const lvCost10 = calcLevelUpCost(g.level, g.level + 10);
     const lvCostMax = calcLevelUpCost(g.level, MAX_STUDENT_LEVEL);
@@ -9257,10 +10082,37 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     const fullCredits = lvCostMax.credits + exCost.credits + nCost.credits + pCost.credits + sCost.credits;
     const isAllMax = isLvMax && g.ex >= 5 && g.normal >= 10 && g.passive >= 10 && g.sub >= 10;
 
-    const starMult = 1 + (active.level - 1) * 0.11;
-    const atkEst = Math.round((850 + g.level * 56) * starMult * (1 + (g.ex + g.normal + g.passive + g.sub - 4) * 0.015));
-    const hpEst = Math.round((7800 + g.level * 480) * starMult);
-    const healEst = Math.round((1400 + g.level * 72) * starMult);
+    const beforeStats = estimateStudentCombatStats(active.level, g);
+    const afterStats = estimateStudentCombatStats(active.level, { ...g, level: previewGainLv > 0 ? previewTargetLv : g.level });
+
+    // 보유 보고서 EXP를 4종 보고서 환산 수량으로 직관적 표시
+    let remExpDisplay = state.reportExp || 0;
+    const virtualOwnedCounts = [0, 0, 0, 0];
+    for (let idx = 3; idx >= 0; idx--) {
+      virtualOwnedCounts[idx] = Math.floor(remExpDisplay / REPORT_TIERS[idx].exp);
+      remExpDisplay -= virtualOwnedCounts[idx] * REPORT_TIERS[idx].exp;
+    }
+
+    const reportCardsHtml = REPORT_TIERS
+      .map((t) => {
+        const q = queuedReports[t.idx] || 0;
+        const canAdd = !isLvMax && (state.reportExp || 0) >= queuedExp + t.exp;
+        return `
+          <div class="ba-report-card tier-${t.idx}">
+            <button type="button" class="ba-report-tap" data-rep-add="${t.idx}" data-rep-qty="1" ${canAdd ? "" : "disabled"} title="${t.label} 1장 투입 (+${t.exp.toLocaleString("ko-KR")} EXP)">
+              <img src="${t.icon}" alt="${t.label}" />
+              <span class="ba-report-title">${t.label.replace(" 활동 보고서", "")}</span>
+              <span class="ba-report-exp">+${t.exp.toLocaleString("ko-KR")} EXP</span>
+            </button>
+            <div class="ba-report-controls">
+              <button type="button" class="ba-rep-mini-btn" data-rep-sub="${t.idx}" ${q <= 0 ? "disabled" : ""}>-</button>
+              <span class="ba-rep-queued">${q > 0 ? `${q}장` : `(${virtualOwnedCounts[t.idx].toLocaleString("ko-KR")})`}</span>
+              <button type="button" class="ba-rep-mini-btn" data-rep-add="${t.idx}" data-rep-qty="10" ${(!isLvMax && (state.reportExp || 0) >= queuedExp + t.exp * 10) ? "" : "disabled"}>+10</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
 
     const skillSlots = [
       { key: "ex", label: "EX 스킬", cur: g.ex, max: 5 },
@@ -9276,11 +10128,11 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
         const cMax = calcSkillUpgradeCost(sl.key, sl.cur, sl.max);
         const needText = maxed
           ? "최대 강화 달성"
-          : `${c1.bds > 0 ? `BD ${c1.bds} · ` : ""}노트 ${c1.notes} · ${c1.credits.toLocaleString("ko-KR")} C`;
+          : `${c1.bds > 0 ? `<img class="inline-item-icon" src="${BD_ICON_URL}" alt="" />${c1.bds} ` : ""}<img class="inline-item-icon" src="${NOTE_3_ICON_URL}" alt="" />${c1.notes} · ${c1.credits.toLocaleString("ko-KR")}C`;
         const can1 = !maxed && (state.tacticalBds || 0) >= c1.bds && (state.techNotes || 0) >= c1.notes && (state.credits || 0) >= c1.credits;
         const canMax = !maxed && (state.tacticalBds || 0) >= cMax.bds && (state.techNotes || 0) >= cMax.notes && (state.credits || 0) >= cMax.credits;
         return `
-          <div class="skill-upgrade-card">
+          <div class="skill-upgrade-card slot-${sl.key}">
             <div class="skill-card-head">
               <span>${sl.label}</span>
               <span class="skill-lv-badge ${maxed ? "max" : ""}">${maxed ? `Lv.${sl.max} (MAX)` : `Lv.${sl.cur} / ${sl.max}`}</span>
@@ -9296,56 +10148,81 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       .join("");
 
     els.growthDetailCol.innerHTML = `
-      <div class="upgrade-hero-card">
-        <img class="upgrade-hero-portrait" src="${collectionUrl(active.schaleId)}" alt="${escapeHtml(active.name)}" />
-        <div>
-          <div class="upgrade-stars-track">${renderUpgradeStarsHtml(active.level)} <span class="stars-ue">Lv.${g.level} / 90</span></div>
-          <h4 class="upgrade-hero-title">${escapeHtml(active.name)}</h4>
-          <div class="upgrade-hero-sub">${escapeHtml(active.schoolName)} · 공격력 ${atkEst.toLocaleString("ko-KR")} / HP ${hpEst.toLocaleString("ko-KR")}</div>
-          <div class="growth-stat-pills">
-            <span class="growth-stat-chip">공격력 ${atkEst.toLocaleString("ko-KR")}</span>
-            <span class="growth-stat-chip">체력 ${hpEst.toLocaleString("ko-KR")}</span>
-            <span class="growth-stat-chip">치유력 ${healEst.toLocaleString("ko-KR")}</span>
+      <div class="ba-ingame-split">
+        ${renderIngameCharStageHtml(active, g, entries)}
+        <div class="ba-action-column">
+          <div class="ba-panel-card">
+            <div class="ba-panel-head">
+              <h4>📘 레벨 업 — 활동 보고서 투입</h4>
+              <span class="ba-panel-head-tag">전투력 ${afterStats.cp.toLocaleString("ko-KR")} (1 Lv당 EXP 2,500 · 5,000C)</span>
+            </div>
+            <div class="ba-panel-body">
+              <div class="ba-lv-progress-box">
+                <div class="ba-lv-head-row">
+                  <div class="ba-lv-num-badge">
+                    Lv.${g.level}${previewGainLv > 0 ? `<span class="preview-arrow">→</span><span class="preview-target">Lv.${previewTargetLv} (+${previewGainLv})</span>` : ""} <small>/ 90</small>
+                  </div>
+                  <span class="skill-cost-line">${isLvMax ? "최고 레벨 MAX 달성" : `예상 게이지 ${previewModExp.toLocaleString("ko-KR")} / 2,500 EXP`}</span>
+                </div>
+                <div class="ba-exp-bar-bg"><div class="ba-exp-bar-fill" style="width:${previewPct}%"></div></div>
+              </div>
+
+              ${renderStatCompareGridHtml(beforeStats, afterStats)}
+
+              <div class="ba-reports-grid">${reportCardsHtml}</div>
+
+              <div class="ba-report-apply-bar">
+                <span>
+                  ${
+                    queuedExp > 0
+                      ? `투입 예정 EXP <strong>+${queuedExp.toLocaleString("ko-KR")}</strong>${previewGainLv > 0 ? ` → +${previewGainLv} Lv (크레딧 ${queuedLvCost.credits.toLocaleString("ko-KR")} C)` : " (2,500 EXP당 1 Lv 상승)"}`
+                      : "위 활동 보고서를 클릭해 투입하거나 아래 즉시 레벨업 버튼을 누르세요."
+                  }
+                </span>
+                <div class="ba-report-apply-btns">
+                  <button type="button" class="ba-rep-clear-btn" id="btnClearQueuedReports" ${queuedExp <= 0 ? "disabled" : ""}>초기화</button>
+                  <button type="button" class="ba-rep-confirm-btn" id="btnApplyQueuedReports" ${(isLvMax || previewGainLv <= 0 || (state.reportExp || 0) < queuedLvCost.exp || (state.credits || 0) < queuedLvCost.credits) ? "disabled" : ""}>
+                    보고서 투입 (+${previewGainLv} Lv)
+                  </button>
+                </div>
+              </div>
+
+              <div class="growth-lv-btns">
+                <button type="button" class="growth-action-btn" data-lv-add="1" ${(isLvMax || (state.reportExp || 0) < lvCost1.exp || (state.credits || 0) < lvCost1.credits) ? "disabled" : ""}>
+                  <strong>+1 Lv</strong>
+                  <span>EXP ${lvCost1.exp.toLocaleString("ko-KR")} · ${lvCost1.credits.toLocaleString("ko-KR")}C</span>
+                </button>
+                <button type="button" class="growth-action-btn" data-lv-add="10" ${(isLvMax || (state.reportExp || 0) < lvCost10.exp || (state.credits || 0) < lvCost10.credits) ? "disabled" : ""}>
+                  <strong>+${lvCost10.levels} Lv</strong>
+                  <span>EXP ${lvCost10.exp.toLocaleString("ko-KR")} · ${lvCost10.credits.toLocaleString("ko-KR")}C</span>
+                </button>
+                <button type="button" class="growth-action-btn" data-lv-add="90" ${(isLvMax || (state.reportExp || 0) < lvCostMax.exp || (state.credits || 0) < lvCostMax.credits) ? "disabled" : ""}>
+                  <strong>Lv.90 MAX</strong>
+                  <span>EXP ${lvCostMax.exp.toLocaleString("ko-KR")} · ${lvCostMax.credits.toLocaleString("ko-KR")}C</span>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div class="growth-level-panel">
-        <div class="eligma-shop-head">
-          <h4>활동 보고서 레벨업 (Lv.${g.level} / 90)</h4>
-          <span class="eligma-rate-pill">1 Lv당 보고서 EXP 2,500 · 5,000 크레딧</span>
-        </div>
-        <div class="growth-lv-btns">
-          <button type="button" class="growth-action-btn" data-lv-add="1" ${(isLvMax || (state.reportExp || 0) < lvCost1.exp || (state.credits || 0) < lvCost1.credits) ? "disabled" : ""}>
-            <strong>+1 Lv</strong>
-            <span>EXP ${lvCost1.exp.toLocaleString("ko-KR")} · ${lvCost1.credits.toLocaleString("ko-KR")}C</span>
-          </button>
-          <button type="button" class="growth-action-btn" data-lv-add="10" ${(isLvMax || (state.reportExp || 0) < lvCost10.exp || (state.credits || 0) < lvCost10.credits) ? "disabled" : ""}>
-            <strong>+${lvCost10.levels} Lv</strong>
-            <span>EXP ${lvCost10.exp.toLocaleString("ko-KR")} · ${lvCost10.credits.toLocaleString("ko-KR")}C</span>
-          </button>
-          <button type="button" class="growth-action-btn" data-lv-add="90" ${(isLvMax || (state.reportExp || 0) < lvCostMax.exp || (state.credits || 0) < lvCostMax.credits) ? "disabled" : ""}>
-            <strong>Lv.90 MAX</strong>
-            <span>EXP ${lvCostMax.exp.toLocaleString("ko-KR")} · ${lvCostMax.credits.toLocaleString("ko-KR")}C</span>
+          <div class="ba-panel-card">
+            <div class="ba-panel-head">
+              <h4>🎯 스킬 성장 (전술 교육 BD · 기술 노트 · 크레딧)</h4>
+              <span class="ba-panel-head-tag">EX ${g.ex === 5 ? "M" : g.ex} / ${g.normal === 10 ? "M" : g.normal} / ${g.passive === 10 ? "M" : g.passive} / ${g.sub === 10 ? "M" : g.sub}</span>
+            </div>
+            <div class="ba-panel-body">
+              <div class="growth-skills-grid">${skillsHtml}</div>
+            </div>
+          </div>
+
+          <button type="button" class="growth-full-btn" id="btnFullGrowStudent" ${(isAllMax || (state.reportExp || 0) < fullExp || (state.tacticalBds || 0) < fullBds || (state.techNotes || 0) < fullNotes || (state.credits || 0) < fullCredits) ? "disabled" : ""}>
+            ${
+              isAllMax
+                ? "👑 Lv.90 · 전 스킬 MAX 완전 육성 달성!"
+                : `⚡ Lv.90 + M/M/M/M 일괄 완전 육성 (EXP ${fullExp.toLocaleString("ko-KR")} · BD ${fullBds} · 노트 ${fullNotes} · ${(fullCredits / 10000).toFixed(0)}만C)`
+            }
           </button>
         </div>
       </div>
-
-      <div class="growth-skills-panel">
-        <div class="eligma-shop-head">
-          <h4>스킬 육성 (전술 교육 BD · 기술 노트 · 크레딧)</h4>
-          <span class="eligma-rate-pill">EX ${g.ex === 5 ? "M" : g.ex} / ${g.normal === 10 ? "M" : g.normal} / ${g.passive === 10 ? "M" : g.passive} / ${g.sub === 10 ? "M" : g.sub}</span>
-        </div>
-        <div class="growth-skills-grid">${skillsHtml}</div>
-      </div>
-
-      <button type="button" class="growth-full-btn" id="btnFullGrowStudent" ${(isAllMax || (state.reportExp || 0) < fullExp || (state.tacticalBds || 0) < fullBds || (state.techNotes || 0) < fullNotes || (state.credits || 0) < fullCredits) ? "disabled" : ""}>
-        ${
-          isAllMax
-            ? "👑 Lv.90 · 전 스킬 MAX 완전 육성 달성!"
-            : `⚡ Lv.90 + M/M/M/M 일괄 완전 육성 (EXP ${fullExp.toLocaleString("ko-KR")} · BD ${fullBds} · 노트 ${fullNotes} · ${(fullCredits / 10000).toFixed(0)}만C)`
-        }
-      </button>
     `;
   }
 
@@ -9372,6 +10249,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       } else {
         if (!growthSelectedName || !allEntries.some((x) => x.name === growthSelectedName)) {
           growthSelectedName = filtered[0].name;
+          queuedReports = [0, 0, 0, 0];
         }
         els.growthStudentList.innerHTML = filtered
           .map((e) => {
@@ -9380,7 +10258,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
             return `
               <button type="button" class="upgrade-student-row ${growthSelectedName === e.name ? "active" : ""}" data-growth-name="${escapeHtml(e.name)}">
                 <span class="upgrade-row-left">
-                  <img class="upgrade-row-thumb" src="${collectionUrl(e.schaleId)}" alt="${escapeHtml(e.name)}" loading="lazy" />
+                  <img class="upgrade-row-thumb" src="${collectionUrl(e.schaleId)}" alt="${escapeHtml(e.name)}" />
                   <span>
                     <span class="upgrade-row-name">${escapeHtml(e.name)}</span>
                     <span class="upgrade-row-stars">Lv.${g.level} / 90</span>
@@ -9400,7 +10278,10 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
   }
 
   function openGrowthModal(preselectName) {
-    if (preselectName) growthSelectedName = preselectName;
+    if (preselectName && preselectName !== growthSelectedName) {
+      growthSelectedName = preselectName;
+      queuedReports = [0, 0, 0, 0];
+    }
     renderGrowthModal();
     if (els.growthModal) els.growthModal.classList.remove("hidden");
   }
@@ -9425,6 +10306,13 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
         BaSoundEngine.stopStudentVoice();
         openGrowthModal(currentModalStudent.name.replace(/\s*\[[^\]]+\]$/, ""));
       }
+    });
+  }
+  if (els.btnJumpToUpgradeFromGrowth) {
+    els.btnJumpToUpgradeFromGrowth.addEventListener("click", () => {
+      BaSoundEngine.playUiClick();
+      if (els.growthModal) els.growthModal.classList.add("hidden");
+      openUpgradeModal(growthSelectedName);
     });
   }
   if (els.btnOpenGrowthShop) {
@@ -9453,12 +10341,66 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       if (!row) return;
       BaSoundEngine.playUiClick();
       growthSelectedName = row.dataset.growthName;
+      queuedReports = [0, 0, 0, 0];
       renderGrowthModal();
     });
   }
   if (els.growthDetailCol) {
     els.growthDetailCol.addEventListener("click", (e) => {
       if (!growthSelectedName) return;
+      const navBtn = e.target.closest("[data-char-nav]");
+      if (navBtn) {
+        BaSoundEngine.playUiClick();
+        growthSelectedName = stepSelectedStudent(getOwnedStudentEntries(), growthSelectedName, Number(navBtn.dataset.charNav));
+        queuedReports = [0, 0, 0, 0];
+        renderGrowthModal();
+        return;
+      }
+      if (e.target.closest("[data-play-voice]")) {
+        playSelectedStudentVoice(growthSelectedName);
+        return;
+      }
+      const repAddBtn = e.target.closest("[data-rep-add]");
+      if (repAddBtn) {
+        const idx = Number(repAddBtn.dataset.repAdd);
+        const qty = Number(repAddBtn.dataset.repQty) || 1;
+        queuedReports[idx] = (queuedReports[idx] || 0) + qty;
+        BaSoundEngine.playUiClick();
+        renderGrowthModal();
+        return;
+      }
+      const repSubBtn = e.target.closest("[data-rep-sub]");
+      if (repSubBtn) {
+        const idx = Number(repSubBtn.dataset.repSub);
+        queuedReports[idx] = Math.max(0, (queuedReports[idx] || 0) - 1);
+        BaSoundEngine.playUiClick();
+        renderGrowthModal();
+        return;
+      }
+      if (e.target.closest("#btnClearQueuedReports")) {
+        queuedReports = [0, 0, 0, 0];
+        BaSoundEngine.playUiClick();
+        renderGrowthModal();
+        return;
+      }
+      if (e.target.closest("#btnApplyQueuedReports")) {
+        const gCur = getStudentGrowth(state, growthSelectedName);
+        const gainLv = Math.min(MAX_STUDENT_LEVEL - gCur.level, Math.floor(getQueuedExpTotal() / 2500));
+        if (gainLv > 0) {
+          const res = levelUpStudent(state, growthSelectedName, gainLv);
+          if (res.error) {
+            showToast("재화 부족", "무제한 성장 재화 상점에서 활동 보고서 또는 크레딧을 구매해 주세요!", "gold");
+            return;
+          }
+          queuedReports = [0, 0, 0, 0];
+          BaSoundEngine.playPyroxeneCharge();
+          saveState();
+          renderAll();
+          renderGrowthModal();
+          showToast("레벨업 완료", `${res.studentName} Lv.${res.fromLv} → Lv.${res.toLv}`, "blue");
+        }
+        return;
+      }
       const lvBtn = e.target.closest(".growth-action-btn[data-lv-add]");
       if (lvBtn) {
         const res = levelUpStudent(state, growthSelectedName, Number(lvBtn.dataset.lvAdd));
@@ -9466,6 +10408,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
           showToast("재화 부족", "무제한 성장 재화 상점에서 활동 보고서 또는 크레딧을 구매해 주세요!", "gold");
           return;
         }
+        queuedReports = [0, 0, 0, 0];
         BaSoundEngine.playPyroxeneCharge();
         saveState();
         renderAll();
@@ -9494,6 +10437,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
           showToast("육성 재화 부족", "무제한 상점의 '완전 육성 마스터 팩'을 구매하면 즉시 Lv.90 + M/M/M/M 육성이 가능합니다!", "gold");
           return;
         }
+        queuedReports = [0, 0, 0, 0];
         BaSoundEngine.playThreeStarCutin(true);
         saveState();
         renderAll();

@@ -1469,6 +1469,8 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     btnOpenGrowthModal: document.getElementById("btnOpenGrowthModal"),
     btnSidebarGrowthModal: document.getElementById("btnSidebarGrowthModal"),
     btnOpenGrowthForStudent: document.getElementById("btnOpenGrowthForStudent"),
+    btnJumpToUpgradeFromGrowth: document.getElementById("btnJumpToUpgradeFromGrowth"),
+    btnJumpToGrowthFromUpgrade: document.getElementById("btnJumpToGrowthFromUpgrade"),
     growthModal: document.getElementById("growthModal"),
     growthExpOwned: document.getElementById("growthExpOwned"),
     growthNotesOwned: document.getElementById("growthNotesOwned"),
@@ -1480,6 +1482,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     growthStudentList: document.getElementById("growthStudentList"),
     growthDetailCol: document.getElementById("growthDetailCol"),
     upgradeModal: document.getElementById("upgradeModal"),
+    upgradeOwnedCredits: document.getElementById("upgradeOwnedCredits"),
     upgradeOwnedEligma: document.getElementById("upgradeOwnedEligma"),
     upgradeSearchInput: document.getElementById("upgradeSearchInput"),
     upgradeFilterRow: document.getElementById("upgradeFilterRow"),
@@ -3668,9 +3671,31 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     els.btnArchiveExchange.addEventListener("click", handleArchiveExchange);
   }
 
-  // ---------------- 신비 해방(성작) & 엘리그마 상점 UI 컨트롤러 ----------------
+  // ---------------- 인게임 학생 정보(신비 해방 · 고유 무기 · 레벨 업 · 스킬) UI 컨트롤러 ----------------
   let upgradeSelectedName = null;
   let upgradeFilter = "all";
+  let eligmaSliderQty = 10;
+
+  let growthSelectedName = null;
+  let growthFilter = "all";
+  let queuedReports = [0, 0, 0, 0];
+
+  const REPORT_TIERS = [
+    { idx: 0, label: "초급 활동 보고서", exp: 50, icon: "https://schaledb.com/images/item/icon/item_icon_expitem_0.webp" },
+    { idx: 1, label: "일반 활동 보고서", exp: 500, icon: "https://schaledb.com/images/item/icon/item_icon_expitem_1.webp" },
+    { idx: 2, label: "상급 활동 보고서", exp: 2000, icon: "https://schaledb.com/images/item/icon/item_icon_expitem_2.webp" },
+    { idx: 3, label: "최상급 활동 보고서", exp: 10000, icon: "https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" },
+  ];
+
+  const MYSTIC_MILESTONE_NOTES = {
+    1: "★2 해방 시 기본 능력치 대폭 상승",
+    2: "★3 해방 시 서브 스킬 및 메모리얼 로비 개방!",
+    3: "★4 해방 시 기본 전투 스탯 추가 강화",
+    4: "★5 달성 시 학생 전용 '고유 무기 ★1' 해방!",
+    5: "전무 ★2 한계 해방 시 '강화 스킬+' 추가 개방!",
+    6: "전무 ★3 한계 해방 시 지형 전투력 SS 등급 개방!",
+    7: "전무 ★4 최종 한계 해방 (MAX) 도달!",
+  };
 
   function getOwnedStudentEntries() {
     const ownedMap = state.ownedStudents || {};
@@ -3679,18 +3704,24 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     for (const name of names) {
       if (state.ownedNames && !state.ownedNames[name]) continue;
       const meta = ownedMap[name] || STUDENT_BY_NAME[name];
+      const rich = STUDENT_BY_NAME[name] || meta;
       if (!meta || !meta.schaleId) continue;
       const level = (state.studentStars && state.studentStars[name]) || meta.baseStar || 3;
       const elephs = (state.studentElephs && state.studentElephs[name]) || 0;
       const bought = (state.eligmaShopBought && state.eligmaShopBought[name]) || 0;
       const req = MYSTIC_UNLOCK_REQUIREMENTS[level];
       const canUnlock = Boolean(req && elephs >= req.costEleph);
+      const dev = devNameFromVoice((rich && rich.voice) || (meta && meta.voice) || "");
       list.push({
         name,
         schaleId: meta.schaleId,
         baseStar: meta.baseStar || 3,
-        schoolName: meta.schoolName || "S.C.H.A.L.E",
-        club: meta.club || "-",
+        schoolCode: (rich && rich.schoolCode) || meta.schoolCode || "ETC",
+        schoolName: (rich && rich.schoolName) || meta.schoolName || "S.C.H.A.L.E",
+        club: (rich && rich.club) || meta.club || "-",
+        squad: (rich && rich.squad) || meta.squad || "STRIKER",
+        weapon: (rich && rich.weapon) || meta.weapon || "-",
+        elephIcon: (rich && rich.elephIcon) || meta.elephIcon || (dev ? `item_icon_secretstone_${dev}` : ""),
         level,
         elephs,
         bought,
@@ -3702,12 +3733,98 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     return list;
   }
 
+  function estimateStudentCombatStats(starLevel, g) {
+    const lv = Math.max(1, Number((g && g.level) || 1));
+    const ex = Math.max(1, Number((g && g.ex) || 1));
+    const normal = Math.max(1, Number((g && g.normal) || 1));
+    const passive = Math.max(1, Number((g && g.passive) || 1));
+    const sub = Math.max(1, Number((g && g.sub) || 1));
+    const starMult = 1 + (Math.max(1, starLevel) - 1) * 0.11;
+    const skillMult = 1 + (ex + normal + passive + sub - 4) * 0.015;
+    const hp = Math.round((7800 + lv * 480) * starMult);
+    const atk = Math.round((850 + lv * 56) * starMult * skillMult);
+    const def = Math.round((110 + lv * 6.5) * starMult);
+    const heal = Math.round((1400 + lv * 72) * starMult);
+    const cp = Math.round(atk * 2.4 + hp * 0.22 + def * 3.1 + heal * 1.1);
+    return { hp, atk, def, heal, cp };
+  }
+
   function renderUpgradeStarsHtml(level) {
     const baseDisplay = Math.min(5, level);
     const ueDisplay = Math.max(0, level - 5);
     const baseStars = "★".repeat(baseDisplay) + "☆".repeat(Math.max(0, 5 - baseDisplay));
     const ueBadge = ueDisplay > 0 ? `<span class="stars-ue">전용무기 ${"★".repeat(ueDisplay)}</span>` : "";
     return `<span class="stars-base">${baseStars}</span>${ueBadge}`;
+  }
+
+  function renderStatCompareGridHtml(beforeStats, afterStats) {
+    const rows = [
+      { label: "최대 체력", key: "hp" },
+      { label: "공격력", key: "atk" },
+      { label: "방어력", key: "def" },
+      { label: "치유력", key: "heal" },
+    ];
+    return `
+      <div class="ba-stat-compare-grid">
+        ${rows
+          .map((r) => {
+            const b = beforeStats[r.key];
+            const a = afterStats ? afterStats[r.key] : b;
+            const diff = a - b;
+            const diffSpan = diff > 0 ? `<span class="ba-stat-delta">(+${diff.toLocaleString("ko-KR")})</span>` : "";
+            return `
+              <div class="ba-stat-row-box">
+                <span class="ba-stat-name">${r.label}</span>
+                <span class="ba-stat-vals">${a.toLocaleString("ko-KR")}${diffSpan}</span>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderIngameCharStageHtml(active, g, entries) {
+    const isSpecial = String(active.squad || "").toUpperCase() === "SPECIAL";
+    const weaponBadge = active.level >= 5
+      ? `<div class="ba-weapon-float-badge">
+          <img src="https://schaledb.com/images/weapon/${active.schaleId}.webp" onerror="this.onerror=null;this.src='${collectionUrl(active.schaleId)}';" alt="${escapeHtml(active.name)} 고유 무기" />
+          <span>고유 무기 ★${active.level - 4}</span>
+        </div>`
+      : "";
+    const clubText = active.club && active.club !== "-" && active.club !== "없음" ? ` · ${active.club}` : "";
+    const multiDisabled = entries.length <= 1 ? "disabled" : "";
+    return `
+      <div class="ba-char-stage-card">
+        <img class="ba-char-stage-watermark" src="${schoolIconUrl(active.schoolCode)}" onerror="this.onerror=null;this.src='https://schaledb.com/images/schoolicon/ETC.png';" alt="" />
+        <div class="ba-char-stage-top">
+          <span class="ba-char-school-chip">
+            <img src="${schoolIconUrl(active.schoolCode)}" onerror="this.onerror=null;this.src='https://schaledb.com/images/schoolicon/ETC.png';" alt="" />
+            <span>${escapeHtml(active.schoolName)}</span>
+          </span>
+          <span class="ba-char-role-pill ${isSpecial ? "special" : ""}">${escapeHtml(active.squad || "STRIKER")} · ${escapeHtml(active.weapon || "-")}</span>
+        </div>
+        <div class="ba-char-portrait-stage">
+          <img class="ba-char-full-portrait" src="${portraitUrl(active.schaleId)}" onerror="this.onerror=null;this.src='${collectionUrl(active.schaleId)}';" alt="${escapeHtml(active.name)}" />
+          ${weaponBadge}
+        </div>
+        <div class="ba-char-stage-footer">
+          <div class="ba-char-name-row">
+            <h4 class="ba-char-name">${escapeHtml(active.name)}</h4>
+            <span class="ba-char-lv-tag">Lv.${g.level} / 90</span>
+          </div>
+          <div class="ba-char-club">${escapeHtml(active.schoolName)}${escapeHtml(clubText)}</div>
+          <div class="ba-char-stars-line">
+            <div>${renderUpgradeStarsHtml(active.level)}</div>
+            <button type="button" class="ba-char-nav-btn" style="flex:0 0 auto;padding:3px 9px;" data-play-voice="true" title="학생 보이스 재생">🔊 대사</button>
+          </div>
+          <div class="ba-char-quick-nav">
+            <button type="button" class="ba-char-nav-btn" data-char-nav="-1" ${multiDisabled}>◀ 이전 학생</button>
+            <button type="button" class="ba-char-nav-btn" data-char-nav="1" ${multiDisabled}>다음 학생 ▶</button>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function renderUpgradeDetailPane(entries) {
@@ -3722,12 +3839,17 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       upgradeSelectedName = active.name;
     }
 
+    const g = getStudentGrowth(state, active.name);
     const req = active.req;
     const isMax = active.level >= MAX_UPGRADE_LEVEL || !req;
+    const isUniqueWeaponPhase = active.level >= 5;
     const needed = req ? Math.max(0, req.costEleph - active.elephs) : 0;
     const pct = isMax ? 100 : Math.min(100, (active.elephs / req.costEleph) * 100);
     const curUnitPrice = getEligmaUnitPrice(active.bought);
     const nextTierRemaining = curUnitPrice >= MAX_ELIGMA_UNIT_PRICE ? 0 : (Math.floor(active.bought / ELIGMA_TIER_SIZE + 1) * ELIGMA_TIER_SIZE) - active.bought;
+
+    const beforeStats = estimateStudentCombatStats(active.level, g);
+    const afterStats = isMax ? beforeStats : estimateStudentCombatStats(active.level + 1, g);
 
     const cost1 = calcEligmaPurchaseCost(active.bought, 1);
     const cost5 = calcEligmaPurchaseCost(active.bought, 5);
@@ -3737,6 +3859,9 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     const costFillMax = neededToMax > 0 ? calcEligmaPurchaseCost(active.bought, neededToMax) : 0;
     const eligmaOwned = state.eligma || 0;
 
+    eligmaSliderQty = Math.max(1, Math.min(200, Number(eligmaSliderQty) || 10));
+    const sliderCost = calcEligmaPurchaseCost(active.bought, eligmaSliderQty);
+
     const tiers = [
       { idx: 1, label: "1~20개", price: "1개" },
       { idx: 2, label: "21~40개", price: "2개" },
@@ -3744,71 +3869,113 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       { idx: 4, label: "61~80개", price: "4개" },
       { idx: 5, label: "81개~", price: "5개" },
     ];
-
     const tierHtml = tiers
       .map((t) => `<div class="tier-box ${curUnitPrice === t.idx ? "active" : ""}"><div>${t.label}</div><strong>카케라 ${t.price}</strong></div>`)
       .join("");
 
+    const curStarDisp = active.level <= 5 ? `★${active.level}` : `★5 · 전무 ★${active.level - 4}`;
+    const nextStarDisp = isMax ? "MAX 달성" : req.nextLabel;
+    const milestoneText = isMax
+      ? "✨ 고유 무기 ★4 최종 한계 해방(MAX)에 도달했습니다!"
+      : MYSTIC_MILESTONE_NOTES[active.level] || `다음 단계 (${req.nextLabel}) 해방 시 능력치 상승`;
+
     els.upgradeDetailCol.innerHTML = `
-      <div class="upgrade-hero-card">
-        <img class="upgrade-hero-portrait" src="${collectionUrl(active.schaleId)}" alt="${escapeHtml(active.name)}" />
-        <div>
-          <div class="upgrade-stars-track">${renderUpgradeStarsHtml(active.level)}</div>
-          <h4 class="upgrade-hero-title">${escapeHtml(active.name)}</h4>
-          <div class="upgrade-hero-sub">${escapeHtml(active.schoolName)}${active.club && active.club !== "-" && active.club !== "없음" ? ` · ${escapeHtml(active.club)}` : ""}</div>
-          <div class="upgrade-eleph-progress">
-            <div class="eleph-progress-head">
-              <span>보유 엘레프: <strong>${active.elephs.toLocaleString("ko-KR")}개</strong></span>
-              <span>${isMax ? "최고 성급 달성 (전무★4 MAX)" : `다음 (${req.nextLabel}) 필요: ${req.costEleph}개 · 전무★4까지 총 ${calcElephNeededToMax(active.level, 0)}개`}</span>
+      <div class="ba-ingame-split">
+        ${renderIngameCharStageHtml(active, g, entries)}
+        <div class="ba-action-column">
+          <div class="ba-panel-card">
+            <div class="ba-panel-head">
+              <h4>${isUniqueWeaponPhase ? "🔫 고유 무기 · 한계 해방" : "✨ 신비 해방 (성급 상승)"}</h4>
+              <span class="ba-panel-head-tag">${isMax ? "전무 ★4 MAX" : `전무 ★4까지 총 ${calcElephNeededToMax(active.level, 0)} 엘레프`}</span>
             </div>
-            <div class="eleph-bar-bg"><div class="eleph-bar-fill" style="width:${pct}%"></div></div>
+            <div class="ba-panel-body">
+              <div class="ba-star-transition">
+                <div class="ba-trans-box">
+                  <span class="ba-trans-label">현재 등급</span>
+                  <span class="ba-trans-stars ${isUniqueWeaponPhase ? "ue" : ""}">${curStarDisp}</span>
+                </div>
+                <span class="ba-trans-arrow">▶▶</span>
+                <div class="ba-trans-box">
+                  <span class="ba-trans-label">${isMax ? "최종 단계" : "해방 후"}</span>
+                  <span class="ba-trans-stars ${active.level >= 4 ? "ue" : ""}">${nextStarDisp}</span>
+                </div>
+              </div>
+
+              <div class="ba-milestone-chip">${milestoneText}</div>
+              ${renderStatCompareGridHtml(beforeStats, afterStats)}
+
+              <div class="ba-eleph-meter">
+                <div class="ba-eleph-icon-frame">
+                  <img src="${elephItemUrl(active.elephIcon)}" onerror="this.onerror=null;this.src='${ELEPH_ICON_URL}';" alt="${escapeHtml(active.name)} 엘레프" />
+                </div>
+                <div>
+                  <div class="eleph-progress-head">
+                    <span>보유 엘레프: <strong>${active.elephs.toLocaleString("ko-KR")}개</strong></span>
+                    <span>${isMax ? "필요 엘레프 없음 (MAX)" : `필요: ${req.costEleph}개${needed > 0 ? ` (${needed}개 부족)` : " (해방 가능!)"}`}</span>
+                  </div>
+                  <div class="eleph-bar-bg"><div class="eleph-bar-fill" style="width:${pct}%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ba-panel-card">
+            <div class="ba-panel-head">
+              <h4>💎 신명의 카케라(엘리그마) 상점 — 엘레프 교환</h4>
+              <span class="ba-panel-head-tag">단가 ${curUnitPrice}카케라 (누적 ${active.bought}개${nextTierRemaining > 0 ? ` · 다음단계까지 ${nextTierRemaining}개` : " · 최대단계"})</span>
+            </div>
+            <div class="ba-panel-body">
+              <div class="eligma-tier-strip">${tierHtml}</div>
+
+              <div class="ba-eligma-slider-row">
+                <button type="button" class="ba-step-btn" id="btnEligmaStepMinus" title="수량 -1">−</button>
+                <input type="range" class="ba-eligma-range" id="eligmaSliderRange" min="1" max="200" value="${eligmaSliderQty}" aria-label="교환할 엘레프 수량" />
+                <button type="button" class="ba-step-btn" id="btnEligmaStepPlus" title="수량 +1">+</button>
+                <button type="button" class="ba-eligma-slider-buy" id="btnBuyEligmaSlider" ${eligmaOwned < sliderCost ? "disabled" : ""}>
+                  +${eligmaSliderQty}개 교환 (💎 ${sliderCost})
+                </button>
+              </div>
+
+              <div class="eligma-buy-grid">
+                <button type="button" class="eligma-buy-btn" data-buy-qty="1" ${eligmaOwned < cost1 ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">엘레프 +1</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost1}</span>
+                </button>
+                <button type="button" class="eligma-buy-btn" data-buy-qty="5" ${eligmaOwned < cost5 ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">엘레프 +5</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost5}</span>
+                </button>
+                <button type="button" class="eligma-buy-btn" data-buy-qty="20" ${eligmaOwned < cost20 ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">엘레프 +20</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost20}</span>
+                </button>
+                <button type="button" class="eligma-buy-btn fill-needed" data-buy-qty="${needed}" ${(needed <= 0 || eligmaOwned < costFill) ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">${needed > 0 ? `다음성작 +${needed}` : "충족"}</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${needed > 0 ? costFill : 0}</span>
+                </button>
+                <button type="button" class="eligma-buy-btn fill-max" data-buy-qty="${neededToMax}" ${(neededToMax <= 0 || eligmaOwned < costFillMax) ? "disabled" : ""}>
+                  <span class="eligma-buy-qty">${neededToMax > 0 ? `전무4★분 +${neededToMax}` : "전무4★충족"}</span>
+                  <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${neededToMax > 0 ? costFillMax : 0}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="upgrade-unlock-actions">
+            <button type="button" class="mystic-unlock-btn" id="btnPerformMysticUnlock" ${(isMax || active.elephs < req.costEleph) ? "disabled" : ""}>
+              ${
+                isMax
+                  ? "✨ 최고 단계 달성 (★5 · 전무 ★4 MAX)"
+                  : active.elephs >= req.costEleph
+                  ? `✨ ${isUniqueWeaponPhase ? "고유 무기 해방" : "신비 해방"}: ${formatUpgradeLevelLabel(active.level)} → ${req.nextLabel}`
+                  : `엘레프 ${needed}개 부족 (${formatUpgradeLevelLabel(active.level)} → ${req.nextLabel})`
+              }
+            </button>
+            <button type="button" class="mystic-max-btn" id="btnUnlockStudentMax" ${(isMax || active.elephs < req.costEleph) ? "disabled" : ""}>
+              ⚡ 전무4★ MAX 일괄 성작
+            </button>
           </div>
         </div>
-      </div>
-
-      <div class="eligma-shop-panel">
-        <div class="eligma-shop-head">
-          <h4>신명의 카케라(엘리그마) 상점 — 전용 엘레프 교환</h4>
-          <span class="eligma-rate-pill">현재 단가: ${curUnitPrice}카케라/개 (누적 구매 ${active.bought}개${nextTierRemaining > 0 ? ` · 다음 단계까지 ${nextTierRemaining}개` : " · 최대 단계"})</span>
-        </div>
-        <div class="eligma-tier-strip">${tierHtml}</div>
-        <div class="eligma-buy-grid">
-          <button type="button" class="eligma-buy-btn" data-buy-qty="1" ${eligmaOwned < cost1 ? "disabled" : ""}>
-            <span class="eligma-buy-qty">엘레프 +1</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost1}</span>
-          </button>
-          <button type="button" class="eligma-buy-btn" data-buy-qty="5" ${eligmaOwned < cost5 ? "disabled" : ""}>
-            <span class="eligma-buy-qty">엘레프 +5</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost5}</span>
-          </button>
-          <button type="button" class="eligma-buy-btn" data-buy-qty="20" ${eligmaOwned < cost20 ? "disabled" : ""}>
-            <span class="eligma-buy-qty">엘레프 +20</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${cost20}</span>
-          </button>
-          <button type="button" class="eligma-buy-btn fill-needed" data-buy-qty="${needed}" ${(needed <= 0 || eligmaOwned < costFill) ? "disabled" : ""}>
-            <span class="eligma-buy-qty">${needed > 0 ? `다음성작 +${needed}` : "충족"}</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${needed > 0 ? costFill : 0}</span>
-          </button>
-          <button type="button" class="eligma-buy-btn fill-max" data-buy-qty="${neededToMax}" ${(neededToMax <= 0 || eligmaOwned < costFillMax) ? "disabled" : ""}>
-            <span class="eligma-buy-qty">${neededToMax > 0 ? `전무4★분 +${neededToMax}` : "전무4★충족"}</span>
-            <span class="eligma-buy-cost"><img class="inline-item-icon" src="${ELIGMA_ICON_URL}" alt="" /> ${neededToMax > 0 ? costFillMax : 0}</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="upgrade-unlock-actions">
-        <button type="button" class="mystic-unlock-btn" id="btnPerformMysticUnlock" ${(isMax || active.elephs < req.costEleph) ? "disabled" : ""}>
-          ${
-            isMax
-              ? "✨ 최고 단계 달성 (★5 · 전무 ★4 MAX)"
-              : active.elephs >= req.costEleph
-              ? `✨ 신비 해방 실행: ${formatUpgradeLevelLabel(active.level)} → ${req.nextLabel} (엘레프 ${req.costEleph}개 소모)`
-              : `엘레프 ${needed}개 부족 (${formatUpgradeLevelLabel(active.level)} → ${req.nextLabel})`
-          }
-        </button>
-        <button type="button" class="mystic-max-btn" id="btnUnlockStudentMax" ${(isMax || active.elephs < req.costEleph) ? "disabled" : ""}>
-          ⚡ 전무4★ MAX 일괄 성작
-        </button>
       </div>
     `;
   }
@@ -3817,6 +3984,9 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     if (!els.upgradeModal) return;
     if (els.upgradeOwnedEligma) {
       els.upgradeOwnedEligma.textContent = `${(state.eligma || 0).toLocaleString("ko-KR")}개`;
+    }
+    if (els.upgradeOwnedCredits) {
+      els.upgradeOwnedCredits.textContent = `${(state.credits || 0).toLocaleString("ko-KR")} C`;
     }
     const allEntries = getOwnedStudentEntries();
     const query = (els.upgradeSearchInput ? els.upgradeSearchInput.value : "").trim().toLowerCase();
@@ -3843,7 +4013,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
             return `
               <button type="button" class="upgrade-student-row ${upgradeSelectedName === e.name ? "active" : ""}" data-upgrade-name="${escapeHtml(e.name)}">
                 <span class="upgrade-row-left">
-                  <img class="upgrade-row-thumb" src="${collectionUrl(e.schaleId)}" alt="${escapeHtml(e.name)}" loading="lazy" />
+                  <img class="upgrade-row-thumb" src="${collectionUrl(e.schaleId)}" alt="${escapeHtml(e.name)}" />
                   <span>
                     <span class="upgrade-row-name">${escapeHtml(e.name)}</span>
                     <span class="upgrade-row-stars">${"★".repeat(baseS)}${ueSpan}</span>
@@ -3873,6 +4043,20 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     }
   }
 
+  function stepSelectedStudent(entries, currentName, delta) {
+    if (!entries || entries.length <= 1) return currentName;
+    const idx = Math.max(0, entries.findIndex((e) => e.name === currentName));
+    const nextIdx = (idx + delta + entries.length) % entries.length;
+    return entries[nextIdx].name;
+  }
+
+  function playSelectedStudentVoice(studentName) {
+    const meta = (state.ownedStudents && state.ownedStudents[studentName]) || STUDENT_BY_NAME[studentName];
+    if (meta) {
+      BaSoundEngine.playStudentVoice(meta, state.voiceLang || "kr");
+    }
+  }
+
   if (els.btnOpenUpgradeModal) {
     els.btnOpenUpgradeModal.addEventListener("click", () => {
       BaSoundEngine.playUiClick();
@@ -3893,6 +4077,13 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
         BaSoundEngine.stopStudentVoice();
         openUpgradeModal(currentModalStudent.name.replace(/\s*\[[^\]]+\]$/, ""));
       }
+    });
+  }
+  if (els.btnJumpToGrowthFromUpgrade) {
+    els.btnJumpToGrowthFromUpgrade.addEventListener("click", () => {
+      BaSoundEngine.playUiClick();
+      if (els.upgradeModal) els.upgradeModal.classList.add("hidden");
+      openGrowthModal(upgradeSelectedName);
     });
   }
   if (els.upgradeSearchInput) {
@@ -3919,7 +4110,56 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     });
   }
   if (els.upgradeDetailCol) {
+    els.upgradeDetailCol.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "eligmaSliderRange") {
+        eligmaSliderQty = Math.max(1, Math.min(200, Number(e.target.value) || 1));
+        const active = getOwnedStudentEntries().find((x) => x.name === upgradeSelectedName);
+        const btn = document.getElementById("btnBuyEligmaSlider");
+        if (active && btn) {
+          const cost = calcEligmaPurchaseCost(active.bought, eligmaSliderQty);
+          btn.textContent = `+${eligmaSliderQty}개 교환 (💎 ${cost})`;
+          btn.disabled = (state.eligma || 0) < cost;
+        }
+      }
+    });
+
     els.upgradeDetailCol.addEventListener("click", (e) => {
+      const navBtn = e.target.closest("[data-char-nav]");
+      if (navBtn && upgradeSelectedName) {
+        BaSoundEngine.playUiClick();
+        upgradeSelectedName = stepSelectedStudent(getOwnedStudentEntries(), upgradeSelectedName, Number(navBtn.dataset.charNav));
+        renderUpgradeModal();
+        return;
+      }
+      if (e.target.closest("[data-play-voice]") && upgradeSelectedName) {
+        playSelectedStudentVoice(upgradeSelectedName);
+        return;
+      }
+      if (e.target.closest("#btnEligmaStepMinus")) {
+        eligmaSliderQty = Math.max(1, eligmaSliderQty - 1);
+        renderUpgradeModal();
+        return;
+      }
+      if (e.target.closest("#btnEligmaStepPlus")) {
+        eligmaSliderQty = Math.min(200, eligmaSliderQty + 1);
+        renderUpgradeModal();
+        return;
+      }
+      if (e.target.closest("#btnBuyEligmaSlider") && upgradeSelectedName) {
+        const res = buyElephWithEligma(state, upgradeSelectedName, eligmaSliderQty);
+        if (res.error === "insufficient_eligma") {
+          showToast("엘리그마 부족", `필요 엘리그마 ${res.required}개 (보유 ${res.owned}개)`, "gold");
+          return;
+        }
+        if (!res.error) {
+          BaSoundEngine.playPyroxeneCharge();
+          saveState();
+          renderAll();
+          renderUpgradeModal();
+          showToast("엘레프 구매 완료", `${res.studentName} 엘레프 +${res.qty}개 (카케라 -${res.cost}개)`, "blue");
+        }
+        return;
+      }
       const buyBtn = e.target.closest(".eligma-buy-btn[data-buy-qty]");
       if (buyBtn && upgradeSelectedName) {
         const qty = Number(buyBtn.dataset.buyQty);
@@ -3979,8 +4219,9 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
   }
 
   // ---------------- 학생 레벨업 & 스킬 성장 모달 (#growthModal) ----------------
-  let growthSelectedName = null;
-  let growthFilter = "all";
+  function getQueuedExpTotal() {
+    return REPORT_TIERS.reduce((sum, t, idx) => sum + t.exp * (queuedReports[idx] || 0), 0);
+  }
 
   function renderGrowthDetailPane(entries) {
     if (!els.growthDetailCol) return;
@@ -3992,10 +4233,19 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     if (!active) {
       active = entries[0];
       growthSelectedName = active.name;
+      queuedReports = [0, 0, 0, 0];
     }
 
     const g = getStudentGrowth(state, active.name);
     const isLvMax = g.level >= MAX_STUDENT_LEVEL;
+    const queuedExp = Math.min(state.reportExp || 0, getQueuedExpTotal());
+    const maxReachableGain = MAX_STUDENT_LEVEL - g.level;
+    const previewGainLv = isLvMax ? 0 : Math.min(maxReachableGain, Math.floor(queuedExp / 2500));
+    const previewTargetLv = g.level + previewGainLv;
+    const previewModExp = isLvMax ? 0 : queuedExp % 2500;
+    const previewPct = isLvMax ? 100 : previewTargetLv >= MAX_STUDENT_LEVEL ? 100 : Math.min(100, Math.round((previewModExp / 2500) * 100));
+    const queuedLvCost = calcLevelUpCost(g.level, previewTargetLv);
+
     const lvCost1 = calcLevelUpCost(g.level, g.level + 1);
     const lvCost10 = calcLevelUpCost(g.level, g.level + 10);
     const lvCostMax = calcLevelUpCost(g.level, MAX_STUDENT_LEVEL);
@@ -4010,10 +4260,37 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
     const fullCredits = lvCostMax.credits + exCost.credits + nCost.credits + pCost.credits + sCost.credits;
     const isAllMax = isLvMax && g.ex >= 5 && g.normal >= 10 && g.passive >= 10 && g.sub >= 10;
 
-    const starMult = 1 + (active.level - 1) * 0.11;
-    const atkEst = Math.round((850 + g.level * 56) * starMult * (1 + (g.ex + g.normal + g.passive + g.sub - 4) * 0.015));
-    const hpEst = Math.round((7800 + g.level * 480) * starMult);
-    const healEst = Math.round((1400 + g.level * 72) * starMult);
+    const beforeStats = estimateStudentCombatStats(active.level, g);
+    const afterStats = estimateStudentCombatStats(active.level, { ...g, level: previewGainLv > 0 ? previewTargetLv : g.level });
+
+    // 보유 보고서 EXP를 4종 보고서 환산 수량으로 직관적 표시
+    let remExpDisplay = state.reportExp || 0;
+    const virtualOwnedCounts = [0, 0, 0, 0];
+    for (let idx = 3; idx >= 0; idx--) {
+      virtualOwnedCounts[idx] = Math.floor(remExpDisplay / REPORT_TIERS[idx].exp);
+      remExpDisplay -= virtualOwnedCounts[idx] * REPORT_TIERS[idx].exp;
+    }
+
+    const reportCardsHtml = REPORT_TIERS
+      .map((t) => {
+        const q = queuedReports[t.idx] || 0;
+        const canAdd = !isLvMax && (state.reportExp || 0) >= queuedExp + t.exp;
+        return `
+          <div class="ba-report-card tier-${t.idx}">
+            <button type="button" class="ba-report-tap" data-rep-add="${t.idx}" data-rep-qty="1" ${canAdd ? "" : "disabled"} title="${t.label} 1장 투입 (+${t.exp.toLocaleString("ko-KR")} EXP)">
+              <img src="${t.icon}" alt="${t.label}" />
+              <span class="ba-report-title">${t.label.replace(" 활동 보고서", "")}</span>
+              <span class="ba-report-exp">+${t.exp.toLocaleString("ko-KR")} EXP</span>
+            </button>
+            <div class="ba-report-controls">
+              <button type="button" class="ba-rep-mini-btn" data-rep-sub="${t.idx}" ${q <= 0 ? "disabled" : ""}>-</button>
+              <span class="ba-rep-queued">${q > 0 ? `${q}장` : `(${virtualOwnedCounts[t.idx].toLocaleString("ko-KR")})`}</span>
+              <button type="button" class="ba-rep-mini-btn" data-rep-add="${t.idx}" data-rep-qty="10" ${(!isLvMax && (state.reportExp || 0) >= queuedExp + t.exp * 10) ? "" : "disabled"}>+10</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
 
     const skillSlots = [
       { key: "ex", label: "EX 스킬", cur: g.ex, max: 5 },
@@ -4029,11 +4306,11 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
         const cMax = calcSkillUpgradeCost(sl.key, sl.cur, sl.max);
         const needText = maxed
           ? "최대 강화 달성"
-          : `${c1.bds > 0 ? `BD ${c1.bds} · ` : ""}노트 ${c1.notes} · ${c1.credits.toLocaleString("ko-KR")} C`;
+          : `${c1.bds > 0 ? `<img class="inline-item-icon" src="${BD_ICON_URL}" alt="" />${c1.bds} ` : ""}<img class="inline-item-icon" src="${NOTE_3_ICON_URL}" alt="" />${c1.notes} · ${c1.credits.toLocaleString("ko-KR")}C`;
         const can1 = !maxed && (state.tacticalBds || 0) >= c1.bds && (state.techNotes || 0) >= c1.notes && (state.credits || 0) >= c1.credits;
         const canMax = !maxed && (state.tacticalBds || 0) >= cMax.bds && (state.techNotes || 0) >= cMax.notes && (state.credits || 0) >= cMax.credits;
         return `
-          <div class="skill-upgrade-card">
+          <div class="skill-upgrade-card slot-${sl.key}">
             <div class="skill-card-head">
               <span>${sl.label}</span>
               <span class="skill-lv-badge ${maxed ? "max" : ""}">${maxed ? `Lv.${sl.max} (MAX)` : `Lv.${sl.cur} / ${sl.max}`}</span>
@@ -4049,56 +4326,81 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       .join("");
 
     els.growthDetailCol.innerHTML = `
-      <div class="upgrade-hero-card">
-        <img class="upgrade-hero-portrait" src="${collectionUrl(active.schaleId)}" alt="${escapeHtml(active.name)}" />
-        <div>
-          <div class="upgrade-stars-track">${renderUpgradeStarsHtml(active.level)} <span class="stars-ue">Lv.${g.level} / 90</span></div>
-          <h4 class="upgrade-hero-title">${escapeHtml(active.name)}</h4>
-          <div class="upgrade-hero-sub">${escapeHtml(active.schoolName)} · 공격력 ${atkEst.toLocaleString("ko-KR")} / HP ${hpEst.toLocaleString("ko-KR")}</div>
-          <div class="growth-stat-pills">
-            <span class="growth-stat-chip">공격력 ${atkEst.toLocaleString("ko-KR")}</span>
-            <span class="growth-stat-chip">체력 ${hpEst.toLocaleString("ko-KR")}</span>
-            <span class="growth-stat-chip">치유력 ${healEst.toLocaleString("ko-KR")}</span>
+      <div class="ba-ingame-split">
+        ${renderIngameCharStageHtml(active, g, entries)}
+        <div class="ba-action-column">
+          <div class="ba-panel-card">
+            <div class="ba-panel-head">
+              <h4>📘 레벨 업 — 활동 보고서 투입</h4>
+              <span class="ba-panel-head-tag">전투력 ${afterStats.cp.toLocaleString("ko-KR")} (1 Lv당 EXP 2,500 · 5,000C)</span>
+            </div>
+            <div class="ba-panel-body">
+              <div class="ba-lv-progress-box">
+                <div class="ba-lv-head-row">
+                  <div class="ba-lv-num-badge">
+                    Lv.${g.level}${previewGainLv > 0 ? `<span class="preview-arrow">→</span><span class="preview-target">Lv.${previewTargetLv} (+${previewGainLv})</span>` : ""} <small>/ 90</small>
+                  </div>
+                  <span class="skill-cost-line">${isLvMax ? "최고 레벨 MAX 달성" : `예상 게이지 ${previewModExp.toLocaleString("ko-KR")} / 2,500 EXP`}</span>
+                </div>
+                <div class="ba-exp-bar-bg"><div class="ba-exp-bar-fill" style="width:${previewPct}%"></div></div>
+              </div>
+
+              ${renderStatCompareGridHtml(beforeStats, afterStats)}
+
+              <div class="ba-reports-grid">${reportCardsHtml}</div>
+
+              <div class="ba-report-apply-bar">
+                <span>
+                  ${
+                    queuedExp > 0
+                      ? `투입 예정 EXP <strong>+${queuedExp.toLocaleString("ko-KR")}</strong>${previewGainLv > 0 ? ` → +${previewGainLv} Lv (크레딧 ${queuedLvCost.credits.toLocaleString("ko-KR")} C)` : " (2,500 EXP당 1 Lv 상승)"}`
+                      : "위 활동 보고서를 클릭해 투입하거나 아래 즉시 레벨업 버튼을 누르세요."
+                  }
+                </span>
+                <div class="ba-report-apply-btns">
+                  <button type="button" class="ba-rep-clear-btn" id="btnClearQueuedReports" ${queuedExp <= 0 ? "disabled" : ""}>초기화</button>
+                  <button type="button" class="ba-rep-confirm-btn" id="btnApplyQueuedReports" ${(isLvMax || previewGainLv <= 0 || (state.reportExp || 0) < queuedLvCost.exp || (state.credits || 0) < queuedLvCost.credits) ? "disabled" : ""}>
+                    보고서 투입 (+${previewGainLv} Lv)
+                  </button>
+                </div>
+              </div>
+
+              <div class="growth-lv-btns">
+                <button type="button" class="growth-action-btn" data-lv-add="1" ${(isLvMax || (state.reportExp || 0) < lvCost1.exp || (state.credits || 0) < lvCost1.credits) ? "disabled" : ""}>
+                  <strong>+1 Lv</strong>
+                  <span>EXP ${lvCost1.exp.toLocaleString("ko-KR")} · ${lvCost1.credits.toLocaleString("ko-KR")}C</span>
+                </button>
+                <button type="button" class="growth-action-btn" data-lv-add="10" ${(isLvMax || (state.reportExp || 0) < lvCost10.exp || (state.credits || 0) < lvCost10.credits) ? "disabled" : ""}>
+                  <strong>+${lvCost10.levels} Lv</strong>
+                  <span>EXP ${lvCost10.exp.toLocaleString("ko-KR")} · ${lvCost10.credits.toLocaleString("ko-KR")}C</span>
+                </button>
+                <button type="button" class="growth-action-btn" data-lv-add="90" ${(isLvMax || (state.reportExp || 0) < lvCostMax.exp || (state.credits || 0) < lvCostMax.credits) ? "disabled" : ""}>
+                  <strong>Lv.90 MAX</strong>
+                  <span>EXP ${lvCostMax.exp.toLocaleString("ko-KR")} · ${lvCostMax.credits.toLocaleString("ko-KR")}C</span>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div class="growth-level-panel">
-        <div class="eligma-shop-head">
-          <h4>활동 보고서 레벨업 (Lv.${g.level} / 90)</h4>
-          <span class="eligma-rate-pill">1 Lv당 보고서 EXP 2,500 · 5,000 크레딧</span>
-        </div>
-        <div class="growth-lv-btns">
-          <button type="button" class="growth-action-btn" data-lv-add="1" ${(isLvMax || (state.reportExp || 0) < lvCost1.exp || (state.credits || 0) < lvCost1.credits) ? "disabled" : ""}>
-            <strong>+1 Lv</strong>
-            <span>EXP ${lvCost1.exp.toLocaleString("ko-KR")} · ${lvCost1.credits.toLocaleString("ko-KR")}C</span>
-          </button>
-          <button type="button" class="growth-action-btn" data-lv-add="10" ${(isLvMax || (state.reportExp || 0) < lvCost10.exp || (state.credits || 0) < lvCost10.credits) ? "disabled" : ""}>
-            <strong>+${lvCost10.levels} Lv</strong>
-            <span>EXP ${lvCost10.exp.toLocaleString("ko-KR")} · ${lvCost10.credits.toLocaleString("ko-KR")}C</span>
-          </button>
-          <button type="button" class="growth-action-btn" data-lv-add="90" ${(isLvMax || (state.reportExp || 0) < lvCostMax.exp || (state.credits || 0) < lvCostMax.credits) ? "disabled" : ""}>
-            <strong>Lv.90 MAX</strong>
-            <span>EXP ${lvCostMax.exp.toLocaleString("ko-KR")} · ${lvCostMax.credits.toLocaleString("ko-KR")}C</span>
+          <div class="ba-panel-card">
+            <div class="ba-panel-head">
+              <h4>🎯 스킬 성장 (전술 교육 BD · 기술 노트 · 크레딧)</h4>
+              <span class="ba-panel-head-tag">EX ${g.ex === 5 ? "M" : g.ex} / ${g.normal === 10 ? "M" : g.normal} / ${g.passive === 10 ? "M" : g.passive} / ${g.sub === 10 ? "M" : g.sub}</span>
+            </div>
+            <div class="ba-panel-body">
+              <div class="growth-skills-grid">${skillsHtml}</div>
+            </div>
+          </div>
+
+          <button type="button" class="growth-full-btn" id="btnFullGrowStudent" ${(isAllMax || (state.reportExp || 0) < fullExp || (state.tacticalBds || 0) < fullBds || (state.techNotes || 0) < fullNotes || (state.credits || 0) < fullCredits) ? "disabled" : ""}>
+            ${
+              isAllMax
+                ? "👑 Lv.90 · 전 스킬 MAX 완전 육성 달성!"
+                : `⚡ Lv.90 + M/M/M/M 일괄 완전 육성 (EXP ${fullExp.toLocaleString("ko-KR")} · BD ${fullBds} · 노트 ${fullNotes} · ${(fullCredits / 10000).toFixed(0)}만C)`
+            }
           </button>
         </div>
       </div>
-
-      <div class="growth-skills-panel">
-        <div class="eligma-shop-head">
-          <h4>스킬 육성 (전술 교육 BD · 기술 노트 · 크레딧)</h4>
-          <span class="eligma-rate-pill">EX ${g.ex === 5 ? "M" : g.ex} / ${g.normal === 10 ? "M" : g.normal} / ${g.passive === 10 ? "M" : g.passive} / ${g.sub === 10 ? "M" : g.sub}</span>
-        </div>
-        <div class="growth-skills-grid">${skillsHtml}</div>
-      </div>
-
-      <button type="button" class="growth-full-btn" id="btnFullGrowStudent" ${(isAllMax || (state.reportExp || 0) < fullExp || (state.tacticalBds || 0) < fullBds || (state.techNotes || 0) < fullNotes || (state.credits || 0) < fullCredits) ? "disabled" : ""}>
-        ${
-          isAllMax
-            ? "👑 Lv.90 · 전 스킬 MAX 완전 육성 달성!"
-            : `⚡ Lv.90 + M/M/M/M 일괄 완전 육성 (EXP ${fullExp.toLocaleString("ko-KR")} · BD ${fullBds} · 노트 ${fullNotes} · ${(fullCredits / 10000).toFixed(0)}만C)`
-        }
-      </button>
     `;
   }
 
@@ -4125,6 +4427,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       } else {
         if (!growthSelectedName || !allEntries.some((x) => x.name === growthSelectedName)) {
           growthSelectedName = filtered[0].name;
+          queuedReports = [0, 0, 0, 0];
         }
         els.growthStudentList.innerHTML = filtered
           .map((e) => {
@@ -4133,7 +4436,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
             return `
               <button type="button" class="upgrade-student-row ${growthSelectedName === e.name ? "active" : ""}" data-growth-name="${escapeHtml(e.name)}">
                 <span class="upgrade-row-left">
-                  <img class="upgrade-row-thumb" src="${collectionUrl(e.schaleId)}" alt="${escapeHtml(e.name)}" loading="lazy" />
+                  <img class="upgrade-row-thumb" src="${collectionUrl(e.schaleId)}" alt="${escapeHtml(e.name)}" />
                   <span>
                     <span class="upgrade-row-name">${escapeHtml(e.name)}</span>
                     <span class="upgrade-row-stars">Lv.${g.level} / 90</span>
@@ -4153,7 +4456,10 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
   }
 
   function openGrowthModal(preselectName) {
-    if (preselectName) growthSelectedName = preselectName;
+    if (preselectName && preselectName !== growthSelectedName) {
+      growthSelectedName = preselectName;
+      queuedReports = [0, 0, 0, 0];
+    }
     renderGrowthModal();
     if (els.growthModal) els.growthModal.classList.remove("hidden");
   }
@@ -4178,6 +4484,13 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
         BaSoundEngine.stopStudentVoice();
         openGrowthModal(currentModalStudent.name.replace(/\s*\[[^\]]+\]$/, ""));
       }
+    });
+  }
+  if (els.btnJumpToUpgradeFromGrowth) {
+    els.btnJumpToUpgradeFromGrowth.addEventListener("click", () => {
+      BaSoundEngine.playUiClick();
+      if (els.growthModal) els.growthModal.classList.add("hidden");
+      openUpgradeModal(growthSelectedName);
     });
   }
   if (els.btnOpenGrowthShop) {
@@ -4206,12 +4519,66 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
       if (!row) return;
       BaSoundEngine.playUiClick();
       growthSelectedName = row.dataset.growthName;
+      queuedReports = [0, 0, 0, 0];
       renderGrowthModal();
     });
   }
   if (els.growthDetailCol) {
     els.growthDetailCol.addEventListener("click", (e) => {
       if (!growthSelectedName) return;
+      const navBtn = e.target.closest("[data-char-nav]");
+      if (navBtn) {
+        BaSoundEngine.playUiClick();
+        growthSelectedName = stepSelectedStudent(getOwnedStudentEntries(), growthSelectedName, Number(navBtn.dataset.charNav));
+        queuedReports = [0, 0, 0, 0];
+        renderGrowthModal();
+        return;
+      }
+      if (e.target.closest("[data-play-voice]")) {
+        playSelectedStudentVoice(growthSelectedName);
+        return;
+      }
+      const repAddBtn = e.target.closest("[data-rep-add]");
+      if (repAddBtn) {
+        const idx = Number(repAddBtn.dataset.repAdd);
+        const qty = Number(repAddBtn.dataset.repQty) || 1;
+        queuedReports[idx] = (queuedReports[idx] || 0) + qty;
+        BaSoundEngine.playUiClick();
+        renderGrowthModal();
+        return;
+      }
+      const repSubBtn = e.target.closest("[data-rep-sub]");
+      if (repSubBtn) {
+        const idx = Number(repSubBtn.dataset.repSub);
+        queuedReports[idx] = Math.max(0, (queuedReports[idx] || 0) - 1);
+        BaSoundEngine.playUiClick();
+        renderGrowthModal();
+        return;
+      }
+      if (e.target.closest("#btnClearQueuedReports")) {
+        queuedReports = [0, 0, 0, 0];
+        BaSoundEngine.playUiClick();
+        renderGrowthModal();
+        return;
+      }
+      if (e.target.closest("#btnApplyQueuedReports")) {
+        const gCur = getStudentGrowth(state, growthSelectedName);
+        const gainLv = Math.min(MAX_STUDENT_LEVEL - gCur.level, Math.floor(getQueuedExpTotal() / 2500));
+        if (gainLv > 0) {
+          const res = levelUpStudent(state, growthSelectedName, gainLv);
+          if (res.error) {
+            showToast("재화 부족", "무제한 성장 재화 상점에서 활동 보고서 또는 크레딧을 구매해 주세요!", "gold");
+            return;
+          }
+          queuedReports = [0, 0, 0, 0];
+          BaSoundEngine.playPyroxeneCharge();
+          saveState();
+          renderAll();
+          renderGrowthModal();
+          showToast("레벨업 완료", `${res.studentName} Lv.${res.fromLv} → Lv.${res.toLv}`, "blue");
+        }
+        return;
+      }
       const lvBtn = e.target.closest(".growth-action-btn[data-lv-add]");
       if (lvBtn) {
         const res = levelUpStudent(state, growthSelectedName, Number(lvBtn.dataset.lvAdd));
@@ -4219,6 +4586,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
           showToast("재화 부족", "무제한 성장 재화 상점에서 활동 보고서 또는 크레딧을 구매해 주세요!", "gold");
           return;
         }
+        queuedReports = [0, 0, 0, 0];
         BaSoundEngine.playPyroxeneCharge();
         saveState();
         renderAll();
@@ -4247,6 +4615,7 @@ const ONE_STAR_POOL = [{"name":"하루카","schaleId":16000,"quote":"저, 제가
           showToast("육성 재화 부족", "무제한 상점의 '완전 육성 마스터 팩'을 구매하면 즉시 Lv.90 + M/M/M/M 육성이 가능합니다!", "gold");
           return;
         }
+        queuedReports = [0, 0, 0, 0];
         BaSoundEngine.playThreeStarCutin(true);
         saveState();
         renderAll();

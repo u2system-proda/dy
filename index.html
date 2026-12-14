@@ -1248,28 +1248,41 @@
     </div>
   </div>
 
-  <!-- 학생 신비 해방(성작) & 엘리그마 상점 모달 -->
+  <!-- 학생 신비 해방(성작) · 고유 무기 · 신명의 카케라 상점 모달 (인게임 학생창 UI 재현) -->
   <div class="modal-backdrop hidden" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="upgradeModalTitle">
-    <div class="modal-box wide upgrade-modal-box">
-      <div class="ba-shop-topbar upgrade-shop-topbar">
-        <div class="ba-shop-topbar-left">
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="엘리그마" />
+    <div class="modal-box wide upgrade-modal-box ba-ingame-window">
+      <div class="ba-ingame-topbar">
+        <div class="ba-ingame-top-left">
+          <button type="button" class="ba-ingame-back-btn" data-close-modal="upgradeModal" aria-label="뒤로 가기">◀</button>
+          <div class="ba-ingame-title-badge">
+            <span class="ba-title-skew-mark" aria-hidden="true"></span>
+            <h3 id="upgradeModalTitle">신비 해방 · 고유 무기</h3>
+          </div>
+          <button type="button" class="ba-ingame-jump-btn" id="btnJumpToGrowthFromUpgrade" title="학생 레벨업·스킬 창으로 이동">📈 레벨업/스킬 ↗</button>
+        </div>
+
+        <div class="ba-ingame-top-right">
+          <div class="ba-ingame-cur-pill">
+            <img class="cur-img" src="https://schaledb.com/images/item/icon/currency_icon_gold.webp" alt="크레딧" />
+            <strong id="upgradeOwnedCredits">0 C</strong>
+          </div>
+          <div class="ba-ingame-cur-pill eligma">
+            <img class="cur-img" src="https://static.wikitide.net/bluearchivewiki/e/ea/Item_Icon_SecretStone.png" alt="신명의 카케라" />
             <strong id="upgradeOwnedEligma">0개</strong>
           </div>
-          <span class="shop-virtual-krw" id="upgradeEligmaHint">모집 중복 · 마일리지로 엘리그마 획득</span>
-        </div>
-        <h3 class="shop-center-title" id="upgradeModalTitle">신비 해방 (성작) &amp; 엘리그마 상점</h3>
-        <div class="ba-shop-topbar-right">
-          <button type="button" class="mini-link-btn" id="btnGrantTestEligma" title="테스트용 엘리그마 500개 지급">+500 엘리그마</button>
-          <button type="button" class="ba-shop-close" data-close-modal="upgradeModal" aria-label="닫기">✕</button>
+          <button type="button" class="ba-ingame-action-pill" id="btnGrantTestEligma" title="테스트용 신명의 카케라(엘리그마) 500개 지급">+500 카케라</button>
+          <button type="button" class="ba-ingame-close-btn" data-close-modal="upgradeModal" aria-label="닫기">✕</button>
         </div>
       </div>
 
-      <div class="upgrade-modal-body">
-        <div class="upgrade-roster-col">
+      <div class="ba-ingame-stage upgrade-modal-body">
+        <aside class="upgrade-roster-col ba-roster-panel">
+          <div class="ba-roster-head">
+            <span>보유 학생 명부</span>
+            <span class="ba-roster-sub" id="upgradeEligmaHint">중복 영입 · 카케라 교환</span>
+          </div>
           <div class="upgrade-roster-tools">
-            <input type="search" class="picker-search-input" id="upgradeSearchInput" placeholder="보유 학생 검색..." />
+            <input type="search" class="picker-search-input" id="upgradeSearchInput" placeholder="보유 학생 이름·학원 검색..." />
             <div class="upgrade-filter-row" id="upgradeFilterRow">
               <button type="button" class="picker-school-btn active" data-upgrade-filter="all">전체</button>
               <button type="button" class="picker-school-btn" data-upgrade-filter="ready">해방 가능</button>
@@ -1280,46 +1293,58 @@
           <div class="upgrade-student-list" id="upgradeStudentList">
             <div class="empty-side">아직 영입한 학생이 없습니다. 모집 후 성작할 수 있습니다!</div>
           </div>
-        </div>
+        </aside>
 
-        <div class="upgrade-detail-col" id="upgradeDetailCol">
+        <section class="upgrade-detail-col ba-ingame-detail-wrap" id="upgradeDetailCol">
           <div class="empty-side">좌측에서 성작할 보유 학생을 선택해 주세요.</div>
-        </div>
+        </section>
       </div>
     </div>
   </div>
 
-  <!-- 학생 레벨업 (활동 보고서) & 스킬 성장 (기술 노트 · BD · 크레딧) 모달 -->
+  <!-- 학생 레벨업 (활동 보고서) & 스킬 성장 (기술 노트 · BD · 크레딧) 모달 (인게임 학생창 UI 재현) -->
   <div class="modal-backdrop hidden" id="growthModal" role="dialog" aria-modal="true" aria-labelledby="growthModalTitle">
-    <div class="modal-box wide growth-modal-box">
-      <div class="ba-shop-topbar growth-shop-topbar">
-        <div class="ba-shop-topbar-left growth-bal-bar">
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" alt="활동 보고서 EXP" />
-            <strong id="growthExpOwned">0</strong>
+    <div class="modal-box wide growth-modal-box ba-ingame-window">
+      <div class="ba-ingame-topbar">
+        <div class="ba-ingame-top-left">
+          <button type="button" class="ba-ingame-back-btn" data-close-modal="growthModal" aria-label="뒤로 가기">◀</button>
+          <div class="ba-ingame-title-badge growth">
+            <span class="ba-title-skew-mark" aria-hidden="true"></span>
+            <h3 id="growthModalTitle">학생 정보 · 레벨 업</h3>
           </div>
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_skillbook_selection_3.webp" alt="기술 노트" />
-            <strong id="growthNotesOwned">0</strong>
-          </div>
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_exskillcd_selection_2.webp" alt="전술 교육 BD" />
-            <strong id="growthBdsOwned">0</strong>
-          </div>
-          <div class="shop-balance-pill">
-            <img class="cur-img" src="https://schaledb.com/images/item/icon/currency_icon_gold.webp" alt="크레딧" />
-            <strong id="growthCreditsOwned">0</strong>
-          </div>
+          <button type="button" class="ba-ingame-jump-btn" id="btnJumpToUpgradeFromGrowth" title="신비 해방(성작)·고유무기 창으로 이동">★ 신비 해방 ↗</button>
         </div>
-        <h3 class="shop-center-title" id="growthModalTitle">학생 레벨업 · 스킬 육성</h3>
-        <div class="ba-shop-topbar-right">
-          <button type="button" class="mini-link-btn" id="btnOpenGrowthShop" title="보고서·기술노트·BD 무제한 상점 열기">+ 재화 상점(무제한)</button>
-          <button type="button" class="ba-shop-close" data-close-modal="growthModal" aria-label="닫기">✕</button>
+
+        <div class="ba-ingame-top-right">
+          <div class="growth-bal-bar">
+            <div class="ba-ingame-cur-pill">
+              <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_expitem_3.webp" alt="활동 보고서 EXP" />
+              <strong id="growthExpOwned">0</strong>
+            </div>
+            <div class="ba-ingame-cur-pill">
+              <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_skillbook_selection_3.webp" alt="기술 노트" />
+              <strong id="growthNotesOwned">0</strong>
+            </div>
+            <div class="ba-ingame-cur-pill">
+              <img class="cur-img" src="https://schaledb.com/images/item/icon/item_icon_exskillcd_selection_2.webp" alt="전술 교육 BD" />
+              <strong id="growthBdsOwned">0</strong>
+            </div>
+            <div class="ba-ingame-cur-pill">
+              <img class="cur-img" src="https://schaledb.com/images/item/icon/currency_icon_gold.webp" alt="크레딧" />
+              <strong id="growthCreditsOwned">0</strong>
+            </div>
+          </div>
+          <button type="button" class="ba-ingame-action-pill shop" id="btnOpenGrowthShop" title="보고서·기술노트·BD 무제한 상점 열기">+ 재화 상점</button>
+          <button type="button" class="ba-ingame-close-btn" data-close-modal="growthModal" aria-label="닫기">✕</button>
         </div>
       </div>
 
-      <div class="upgrade-modal-body">
-        <div class="upgrade-roster-col">
+      <div class="ba-ingame-stage upgrade-modal-body">
+        <aside class="upgrade-roster-col ba-roster-panel">
+          <div class="ba-roster-head">
+            <span>육성 학생 선택</span>
+            <span class="ba-roster-sub">Lv.1 ~ Lv.90 · EX/일반</span>
+          </div>
           <div class="upgrade-roster-tools">
             <input type="search" class="picker-search-input" id="growthSearchInput" placeholder="육성할 보유 학생 검색..." />
             <div class="upgrade-filter-row" id="growthFilterRow">
@@ -1331,11 +1356,11 @@
           <div class="upgrade-student-list" id="growthStudentList">
             <div class="empty-side">보유 학생이 없습니다. 모집 후 레벨업할 수 있습니다!</div>
           </div>
-        </div>
+        </aside>
 
-        <div class="upgrade-detail-col" id="growthDetailCol">
+        <section class="upgrade-detail-col ba-ingame-detail-wrap" id="growthDetailCol">
           <div class="empty-side">좌측에서 레벨업할 학생을 선택해 주세요.</div>
-        </div>
+        </section>
       </div>
     </div>
   </div>
